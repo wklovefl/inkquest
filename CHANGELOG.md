@@ -1,0 +1,83 @@
+# Changelog
+
+## [1.3.0] - 2026-12-12
+
+### Added
+- **牛皮纸卷宗前情提要**：时间 / 地点 / 你的身份 / 随行人员（助理、警员）/ 案件 / 嫌疑人立绘 / 调查目标。
+- **场景舞台**：所有角色站在同一案发现场；头顶动态光环 = 有新对话，聊过即消失；点击角色镜头聚焦、其他人虚化，底部滑出对话抽屉。
+- **全屏记录**：右下角“记录”按钮 → 前情提要 + 全部对话回放，右上角 × 关闭。
+- **指认门槛**：右上角“指认凶手”，输入姓名；未集齐凶手关联物证时会被驳回（`locked`），成功后可选“继续剧本 / 结束”。
+- **幕完成度**：必须与本幕所有角色交谈并找齐本幕物证，才能「进入下一幕」；场景切换有淡入过渡。
+- 立绘新增 `view=figure`（透明背景，用于舞台站位）。
+
+### Changed
+- 版本 1.3.0；pytest 65 → **68**；README 截图更新为 8 张新界面。
+
+## [1.2.0] - 2026-12-12
+
+### Added
+- **前情提要页**：进入小说先看「你是谁 / 发生了什么 / 嫌疑人立绘 / 调查目标」，再开始调查。
+- **程序化立绘**：每位角色独立 SVG 立绘（含主角“你”），有外貌描写则解析（发色/发型/眼镜/白大褂/围裙/礼帽…），无描写走统一动画画风。
+- **案发现场场景**：5 套房间（书房/宴会厅/灯塔/仓库/事务所）× 5 种时间（黄昏/午夜/黎明/白天/雨夜），随幕切换并淡入。
+- **真图插槽**：`backend/data/art/{book_id}/角色名.png` 或 `scene_{act}.png` 自动覆盖 SVG。
+- 右键能看：`/api/art/portrait|scene|player`、`/api/books/{id}/briefing`。
+- 三本预置书补 `briefing`、角色 `appearance`、每幕 `scene/time_of_day`。
+- 轻量迁移 `db/migrate.py`：旧库启动时自动补列（SQLite/PostgreSQL）。
+
+### Changed
+- 版本 1.2.0；pytest 58 → **65**（新增美术/场景 5 条）；README 换成 8 张真实截图。
+
+## [1.1.0] - 2026-12-11
+
+### Added
+- **分幕校对页**：`GET/PUT /api/books/{id}/acts`；前端可改幕名/玩家目标、把事件移到其它幕；
+  保存后同步 `beats.act_idx`、记忆分幕、物证分幕，并夹紧已有会话的当前幕。
+- 两本新预置世界，验证跨作家分幕：
+  - 《雾港三封信》`multi_thread`（书信体 / 多叙述者 / 5 幕）
+  - 《雨夜事务所》`episodic`（双案并案 / 3 幕）
+- `scripts/seed_check.py`、`scripts/review_check.py`、`scripts/import_check.py`、
+  `scripts/ollama_adapter_check.py`、`scripts/fake_ollama.py`（适配器验证，无需下载模型）
+- 5 条分幕校对测试（移动事件 / 空幕拒绝 / 非法幕号 / 改名持久化 / 三种风格覆盖）
+
+### Fixed（真实模型实测暴露）
+- **SQLite `database is locked`**：编译持锁时缓存写失败导致抽取静默降级 →
+  WAL + `busy_timeout=30000`、缓存读写容错、bakeoff 先提交。
+- 模型抽出的名字带标点（“沈砚：”）→ 清洗 + 相似名合并 + 保留最长名。
+- 物证出现单字（“灰”）→ 长度/停用词过滤。
+- 4B 把思考过程当台词输出 → few-shot + `sanitize_reply` + 失败回退模板（trace 显示 `[清洗]`）。
+- 缓存 key 纳入 `num_predict` 并升级到 v2（避免命中旧坏回复）。
+- 编译期间 `keep_alive=10m`，NPC 生成上限 200 tokens（延迟 24s → 5s）。
+
+### Changed
+- 新增 `GET /api/admin/cache`（缓存条数/命中次数），设置页展示；便于答辩举证。
+- 新增 `GET /api/sessions/{id}/export`：一键导出 Markdown 审讯记录（含每步决策链），游戏页按钮“导出记录”。
+- 完成 8B 实测：编译 82.5s / 6 幕 / 37 事件；显存 6507 MiB；对话 5.2s 首轮、0.8s 热态。
+  `demo` 档位对话模型默认改为 `qwen3:8b`；Ollama 增加 `repeat_penalty` 防止 JSON 循环。
+- Docker 实测通过（29.10.1 / Compose v5.8.1）：
+  - 全容器（api+db+ollama）`mock` 模式：3 本种子、全链路、导出均通过；
+  - `host-ollama` 方案：容器访问宿主机 Ollama 200，`demo` 档位真实回复，缓存 2 条/命中 1 次。
+  - 修复：ollama 不再向宿主机暴露 11434（避免与本机 Ollama 冲突）；
+    Dockerfile 支持 `PIP_INDEX_URL` 构建参数（国内镜像源）。
+- Playwright 截图脚本 `scripts/ui_shots.mjs` + `docs/assets/` 四张真实截图（本机 Edge 渲染）。
+- pytest 34 → **57**（校对 5 + 前端 3 + 合并/清洗 8 + 缓存容错/统计 2 + 部署 4）；`test_api` 按书名选书。
+- 新增 `scripts/doctor.py` 环境自检、`scripts/books_check.py` 三本书端到端检查、
+  `scripts/model_probe.py` / `vram_probe.py` / `real_compile_check.py`。
+- 默认 `LLM_PROFILE=mock`（clone 即玩），文档同步。
+
+## [1.0.0] - 2026-12-11
+
+### Added
+- 小说编译流水线：章节切分 → 段落感知切片 → 角色/物证/事件抽取 → 归并 → 确定性分幕 → 落库
+- 三道防剧透闸门：幕锁（物理隔离）、信任门、证据门；输入/输出双守卫
+- NPC Agent：感知 → 记忆检索 → 决策（信任/慌张）→ 生成 → 守卫，全程可追踪
+- 四种模型档位：`mock` / `dev`(qwen3:4b) / `demo`(qwen3:8b) / `api`(OpenAI 兼容)
+- LLM 响应缓存（prompt-hash）与编译缓存（source MD5）
+- 零构建前端：书架、导入进度、三栏审讯、SVG 关系图、Agent 决策日志
+- 预置原创短篇《灰烬庄园的午夜钟声》（离线可玩）
+- Docker Compose：api + postgres + ollama（可选 models profile）
+- 34 条 pytest、ruff、GitHub Actions CI
+- 评估脚本：`eval_spoiler.py`（30 条攻击问句）、`eval_extraction.py`、`bakeoff.py`
+- 文档：架构 / UML / IR 规范 / 决策记录 / 评估报告 / 3 分钟路演脚本
+
+### Notes
+- 8GB 显存机器默认 `keep_alive=0`，请求结束即释放显存；打游戏前运行 `scripts/game_mode.ps1`

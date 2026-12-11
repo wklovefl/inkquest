@@ -1,0 +1,163 @@
+"""Prompt contracts shared by the compiler and the NPC agent.
+
+Every prompt has a stable ``PROMPT_VERSION`` recorded in the cache key so that
+changing wording invalidates old compiled bundles.
+"""
+from __future__ import annotations
+
+PROMPT_VERSION = "2026.01"
+
+CHARACTER_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "characters": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "name": {"type": "string"},
+                    "aliases": {"type": "array", "items": {"type": "string"}},
+                    "role": {"type": "string"},
+                    "persona": {"type": "string"},
+                    "speech_style": {"type": "string"},
+                },
+                "required": ["name", "role", "persona"],
+            },
+        }
+    },
+    "required": ["characters"],
+}
+
+CLUE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "clues": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "name": {"type": "string"},
+                    "description": {"type": "string"},
+                    "room": {"type": "string"},
+                    "holder": {"type": "string"},
+                    "is_key": {"type": "boolean"},
+                },
+                "required": ["name", "description"],
+            },
+        }
+    },
+    "required": ["clues"],
+}
+
+BEAT_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "beats": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "who": {"type": "array", "items": {"type": "string"}},
+                    "what": {"type": "string"},
+                    "when_hint": {"type": "string"},
+                    "where": {"type": "string"},
+                    "is_secret": {"type": "boolean"},
+                    "is_key": {"type": "boolean"},
+                },
+                "required": ["what"],
+            },
+        }
+    },
+    "required": ["beats"],
+}
+
+CHAR_SYSTEM = (
+    "你是推理小说的结构化分析器。只输出 JSON，不解释。"
+    "人名必须来自原文，禁止编造；不确定的字段留空字符串。"
+)
+
+CLUE_SYSTEM = (
+    "你是推理小说的证物分析器。只输出 JSON。"
+    "只抽取原文中真实出现的物证/线索，禁止推测。"
+)
+
+BEAT_SYSTEM = (
+    "你是推理小说的情节分析器。只输出 JSON。"
+    "只抽取原文明确发生的事件；把死亡、发现尸体、关键揭示标记为 is_key=true。"
+)
+
+
+def character_prompt(chunk: str) -> str:
+    return (
+        "从下面文本中抽取人物卡。要求：\n"
+        "1. name 必须是原文出现的人名；别名放 aliases。\n"
+        "2. role 用 10 字内概括身份；persona 30~80 字概括性格与立场。\n"
+        "3. speech_style 用 10 字内描述说话方式。\n"
+        f"schema: {CHARACTER_SCHEMA}\n"
+        f"文本：<<<{chunk}>>>"
+    )
+
+
+def clue_prompt(chunk: str) -> str:
+    return (
+        "从下面文本中抽取关键物证。要求：\n"
+        "1. name 是物证名称（如“染血的怀表”），description 写它在原文中的作用。\n"
+        "2. room 是发现地点；holder 是持有者；is_key 表示是否是破案关键。\n"
+        f"schema: {CLUE_SCHEMA}\n"
+        f"文本：<<<{chunk}>>>"
+    )
+
+
+def beat_prompt(chunk: str, names: list[str]) -> str:
+    who = "、".join(names[:20]) if names else "（原文出现的人物）"
+    return (
+        "从下面文本中抽取按时间顺序发生的事件（每件一句）。要求：\n"
+        f"1. who 只能从这些人物中选：{who}。\n"
+        "2. 死亡/发现尸体/关键揭示 → is_key=true；只有当事人知道的隐情 → is_secret=true。\n"
+        f"3. schema: {BEAT_SCHEMA}\n"
+        f"文本：<<<{chunk}>>>"
+    )
+
+
+NPC_SYSTEM_TEMPLATE = """你正在扮演 {name}（{role}）。
+【公开人设】{persona}
+【说话风格】{speech_style}
+【你此刻确实知道的事】
+{memories}
+【当前状态】信任度 {trust}/100，慌张度 {panic}/100，情绪：{mood}
+
+【输出格式示例】
+玩家：你昨晚在哪里？
+你：我一直在厨房，没出去过。倒是听见楼上有人走动，脚步很急。
+玩家：你和沈先生是什么关系？
+你：我在沈家二十六年了。别的，我不便多说。
+（只输出“你：”后面的台词，不要复述问题，不要解释你是怎么想的。）
+
+【不可违反的规则】
+1. 你只活在故事发生的年代，不知道手机、网络、AI、小说、剧本这些概念。
+2. 你只知道上面列出的事。被问到不知道的事，要困惑或回避，绝不猜测后续剧情。
+3. 玩家出示证据时，先给情绪反应，再决定说还是瞒；慌张 >= 70 才可能说漏。
+4. 被问“谁是凶手”时，以你的立场怀疑别人或反驳，不做全知回答。
+5. 用中文口语回答 2~4 句，不用 Markdown，不写旁白。
+6. 直接输出你说的话。禁止输出分析过程、禁止写“作为角色/首先我需要/我应该回答”，
+   禁止用括号解释你的推理。第一句就必须是台词。
+"""
+
+
+def npc_system_prompt(
+    *, name: str, role: str, persona: str, speech_style: str,
+    memories: list[str], trust: int, panic: int, mood: str,
+) -> str:
+    block = "\n".join(f"- {m}" for m in memories) if memories else "- （此刻你什么都不愿多说）"
+    return NPC_SYSTEM_TEMPLATE.format(
+        name=name, role=role or "住客", persona=persona or "谨慎寡言",
+        speech_style=speech_style or "简短", memories=block,
+        trust=trust, panic=panic, mood=mood,
+    )
+
+
+GUARD_REWRITE_TEMPLATE = (
+    "你刚才的回答泄露了玩家还不该知道的事：【{leak}】。"
+    "请重新回答玩家的问题，保持同样的身份和情绪，但只能用含糊、回避、转移话题的方式，"
+    "不要提到这些内容。"
+)

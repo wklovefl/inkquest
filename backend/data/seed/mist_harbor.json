@@ -1,0 +1,383 @@
+{
+  "bundle": {
+    "title": "雾港三封信",
+    "author": "原创示例 · InkQuest",
+    "language": "zh",
+    "profile": "multi_thread",
+    "summary": "3 封书信 · 5 幕 · 3 位当事人 · 7 件证物",
+    "killer": "林素",
+    "solution": "林素被白老板用弟弟的欠条胁迫修改舱单。她提前拔掉仓库吊钩的销子，用改过的舱单把白老板约到三号仓库，再利用老周调暗灯塔的雾夜动手。陈默只是发现了尸体并碰过缆绳。",
+    "chapters": [
+      "第一封信 · 老周",
+      "第二封信 · 林素",
+      "第三封信 · 陈默",
+      "警方附注"
+    ],
+    "beats": [
+      {
+        "who": [
+          "老周"
+        ],
+        "what": "雾起时老周在擦灯罩，白鸥号本应十点进港。",
+        "when_hint": "21:30",
+        "where": "灯塔",
+        "is_secret": false,
+        "is_key": false,
+        "act_idx": 1
+      },
+      {
+        "who": [
+          "林素"
+        ],
+        "what": "白老板把林素弟弟的欠条拍在桌上，逼她改舱单。",
+        "when_hint": "当天下午",
+        "where": "报关行",
+        "is_secret": true,
+        "is_key": false,
+        "act_idx": 1
+      },
+      {
+        "who": [
+          "陈默"
+        ],
+        "what": "陈默供认白老板抽三成，自己承担全部风险。",
+        "when_hint": "当晚",
+        "where": "码头",
+        "is_secret": true,
+        "is_key": false,
+        "act_idx": 1
+      },
+      {
+        "who": [
+          "老周"
+        ],
+        "what": "白鸥号九点四十分熄灯，老周把灯塔调暗了一格。",
+        "when_hint": "21:40",
+        "where": "灯塔",
+        "is_secret": false,
+        "is_key": true,
+        "act_idx": 2
+      },
+      {
+        "who": [
+          "林素",
+          "陈默"
+        ],
+        "what": "九点五十分，林素看见陈默提着一只带钩痕的黑箱子。",
+        "when_hint": "21:50",
+        "where": "码头",
+        "is_secret": false,
+        "is_key": true,
+        "act_idx": 2
+      },
+      {
+        "who": [
+          "陈默"
+        ],
+        "what": "九点五十分，陈默进三号仓库与白老板对账。",
+        "when_hint": "21:50",
+        "where": "仓库",
+        "is_secret": false,
+        "is_key": false,
+        "act_idx": 2
+      },
+      {
+        "who": [
+          "陈默"
+        ],
+        "what": "陈默发现白老板倒在缆绳旁，伸手碰过那根绳子。",
+        "when_hint": "22:00",
+        "where": "仓库",
+        "is_secret": false,
+        "is_key": true,
+        "act_idx": 3
+      },
+      {
+        "who": [
+          "老周",
+          "林素"
+        ],
+        "what": "吊钩少了一枚销子，缆绳上有新鲜的钩痕。",
+        "when_hint": "次日",
+        "where": "仓库",
+        "is_secret": false,
+        "is_key": true,
+        "act_idx": 3
+      },
+      {
+        "who": [
+          "林素"
+        ],
+        "what": "林素办公桌里有一张去南方的船票，日期就在当晚之后。",
+        "when_hint": "次日",
+        "where": "报关行",
+        "is_secret": false,
+        "is_key": true,
+        "act_idx": 4
+      },
+      {
+        "who": [
+          "老周"
+        ],
+        "what": "老周值班日志上，九点四十那一行被划掉了。",
+        "when_hint": "次日",
+        "where": "灯塔",
+        "is_secret": true,
+        "is_key": true,
+        "act_idx": 4
+      },
+      {
+        "who": [
+          "林素"
+        ],
+        "what": "警方认定：只有能接触舱单的人，才知道白老板那晚会去仓库。",
+        "when_hint": "结案",
+        "where": "警局",
+        "is_secret": false,
+        "is_key": true,
+        "act_idx": 5
+      }
+    ],
+    "acts": [
+      {
+        "idx": 1,
+        "title": "序章 · 三封信",
+        "goal": "分别听取三人的叙述，注意他们刻意略过的部分",
+        "summary": "三封信，三个版本，雾还没散。",
+        "beat_count": 3,
+        "scene": "warehouse",
+        "time_of_day": "dusk"
+      },
+      {
+        "idx": 2,
+        "title": "第一幕 · 雾夜时间线",
+        "goal": "把 21:30—22:00 的时间线拼起来",
+        "summary": "熄灯、调暗、黑箱子，三条线在同一分钟交错。",
+        "beat_count": 3,
+        "scene": "lighthouse",
+        "time_of_day": "night"
+      },
+      {
+        "idx": 3,
+        "title": "第二幕 · 证词冲突",
+        "goal": "找出谁在替谁遮掩",
+        "summary": "绳子上的钩痕与老周儿子失踪的旧事浮出水面。",
+        "beat_count": 2,
+        "scene": "warehouse",
+        "time_of_day": "night"
+      },
+      {
+        "idx": 4,
+        "title": "第三幕 · 熄灭的灯",
+        "goal": "确认灯塔为什么暗了一格",
+        "summary": "船票与值班日志把两个人推到台前。",
+        "beat_count": 2,
+        "scene": "lighthouse",
+        "time_of_day": "dawn"
+      },
+      {
+        "idx": 5,
+        "title": "终幕 · 舱单",
+        "goal": "指认真凶",
+        "summary": "舱单上的一个字，值一条命。",
+        "beat_count": 1,
+        "scene": "warehouse",
+        "time_of_day": "dawn"
+      }
+    ],
+    "characters": [
+      {
+        "name": "老周",
+        "aliases": [
+          "灯塔看守",
+          "周伯"
+        ],
+        "role": "灯塔看守，儿子三年前随船失踪",
+        "persona": "寡言、执拗，擦灯罩的手很稳。提到儿子时会停很久，再接着说别的事。",
+        "speech_style": "短句、停顿多",
+        "secrets": [
+          {
+            "content": "那晚我把灯塔调暗了一格。",
+            "act_idx": 2,
+            "evidence_code": "C02",
+            "trust_threshold": 55
+          },
+          {
+            "content": "三年前我儿子就在白鸥号上失踪，白老板把调查压了下去。",
+            "act_idx": 3,
+            "evidence_code": "C05",
+            "trust_threshold": 60
+          }
+        ],
+        "appearance": "五十多岁，头发灰白，穿旧棉袄，手上全是机油，左眼被海风熏得常流泪。"
+      },
+      {
+        "name": "林素",
+        "aliases": [
+          "报关员",
+          "素姐"
+        ],
+        "role": "报关员，被白老板拿欠条胁迫",
+        "persona": "镇定、语速快，习惯把话说到一半就停。她算得清每一笔账，也算得清退路。",
+        "speech_style": "平静、条理清楚",
+        "secrets": [
+          {
+            "content": "白老板用我弟弟的欠条逼我把药品写成机械零件。",
+            "act_idx": 2,
+            "evidence_code": "C01",
+            "trust_threshold": 50
+          },
+          {
+            "content": "我买了当晚之后的船票，本来就打算走。",
+            "act_idx": 4,
+            "evidence_code": "C04",
+            "trust_threshold": 65
+          }
+        ],
+        "appearance": "三十岁上下，短发齐耳，穿深蓝制服，胸前别着报关行的铜牌。"
+      },
+      {
+        "name": "陈默",
+        "aliases": [
+          "大副",
+          "陈大副"
+        ],
+        "role": "白鸥号大副，替白老板运货",
+        "persona": "油滑、爱笑，笑起来眼角不动。他承认小事，回避大事。",
+        "speech_style": "带笑、绕弯子",
+        "secrets": [
+          {
+            "content": "我碰过那根绳子，只是想看看他还有没有气。",
+            "act_idx": 3,
+            "evidence_code": "C03",
+            "trust_threshold": 55
+          },
+          {
+            "content": "我替白老板运过药品，箱角那道钩痕就是吊钩刮的。",
+            "act_idx": 2,
+            "evidence_code": "C07",
+            "trust_threshold": 60
+          }
+        ],
+        "appearance": "四十岁，板寸，脸上有刚刮的胡茬，皮夹克袖口磨得发亮。"
+      }
+    ],
+    "clues": [
+      {
+        "code": "C01",
+        "name": "被改过的舱单",
+        "description": "“药品”被改成“机械零件”，笔迹是林素的。",
+        "room": "报关行",
+        "act_idx": 2,
+        "is_key": true,
+        "holder": "林素"
+      },
+      {
+        "code": "C02",
+        "name": "灯塔值班日志",
+        "description": "九点四十那一行被划掉，旁边有调暗灯光的记录。",
+        "room": "灯塔",
+        "act_idx": 2,
+        "is_key": true,
+        "holder": "老周"
+      },
+      {
+        "code": "C03",
+        "name": "带钩痕的缆绳",
+        "description": "缆绳上有新鲜钩痕，吊钩少了一枚销子。",
+        "room": "仓库",
+        "act_idx": 3,
+        "is_key": true,
+        "holder": ""
+      },
+      {
+        "code": "C04",
+        "name": "去南方的船票",
+        "description": "日期在案发次日，藏在报关员的抽屉里。",
+        "room": "报关行",
+        "act_idx": 4,
+        "is_key": true,
+        "holder": "林素"
+      },
+      {
+        "code": "C05",
+        "name": "旧照片",
+        "description": "老周儿子的照片，背面写着白鸥号与三年前的日期。",
+        "room": "灯塔",
+        "act_idx": 3,
+        "is_key": false,
+        "holder": "老周"
+      },
+      {
+        "code": "C06",
+        "name": "弟弟的欠条",
+        "description": "欠条背面有白老板的签字和一句“照办”。",
+        "room": "报关行",
+        "act_idx": 3,
+        "is_key": true,
+        "holder": "林素"
+      },
+      {
+        "code": "C07",
+        "name": "黑色箱子",
+        "description": "箱角有新鲜钩痕，夹层里还留着药味。",
+        "room": "码头",
+        "act_idx": 2,
+        "is_key": true,
+        "holder": "陈默"
+      }
+    ],
+    "relations": [
+      {
+        "src": "老周",
+        "dst": "白老板",
+        "rel_type": "旧怨",
+        "note": "儿子三年前随船失踪",
+        "act_idx": 1
+      },
+      {
+        "src": "林素",
+        "dst": "白老板",
+        "rel_type": "胁迫",
+        "note": "弟弟的欠条在他手里",
+        "act_idx": 1
+      },
+      {
+        "src": "陈默",
+        "dst": "白老板",
+        "rel_type": "分成",
+        "note": "抽三成，担全险",
+        "act_idx": 1
+      },
+      {
+        "src": "林素",
+        "dst": "陈默",
+        "rel_type": "目击",
+        "note": "码头看见黑箱子",
+        "act_idx": 2
+      }
+    ],
+    "briefing": {
+      "you_are": "你是港务局派来的调查员。雾夜封锁港口，你被留下查这桩案子。",
+      "background": "白鸥号常年在雾港走私药品；三年前，老周的儿子随船失踪，案子被白老板压了下去。",
+      "incident": "雾夜九点四十分，白鸥号熄灯；十点，船务老板白敬亭死在第三仓库的缆绳旁，吊钩少了一枚销子。",
+      "suspects": [
+        "老周",
+        "林素",
+        "陈默"
+      ],
+      "objective": "在雾散之前查清：谁改了舱单，谁拔掉了吊钩的销子。",
+      "time": "某个雾夜 · 21:40",
+      "place": "雾港 · 第三码头",
+      "your_role": "港务局派来的调查员",
+      "companions": [
+        {
+          "name": "老许",
+          "role": "港口警员",
+          "note": "负责封锁码头，说话直，认识每一个船工。"
+        }
+      ]
+    }
+  },
+  "source_text": ""
+}

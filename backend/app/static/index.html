@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>InkQuest · 墨案 — 把小说编译成可审问的世界</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23171210'/%3E%3Ctext x='50' y='70' font-size='58' text-anchor='middle' fill='%23e8cf95'%3E%E5%A2%A8%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" id="brandHome">
+      <span class="brand-mark">墨</span>
+      <div>
+        <h1>InkQuest <em>墨案</em></h1>
+        <p class="tagline">把推理小说编译成可审问的世界</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="pill" id="enginePill">引擎加载中…</span>
+      <button class="ghost" id="btnSettings">模型 / 显存</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ 书架 ============ -->
+    <section id="viewShelf" class="view active">
+      <div class="hero">
+        <div class="hero-copy">
+          <h2>上传一篇小说，<br />把它变成一场审讯。</h2>
+          <p>本地开源模型把文本编译成 <b>角色卡 · 分幕时间线 · 物证 · 人物关系</b>。
+             角色只知道“此刻”该知道的事——你问不出结局。</p>
+          <div class="hero-stats">
+            <div><b id="statBooks">0</b><span>本世界</span></div>
+            <div><b id="statEngine">mock</b><span>推理引擎</span></div>
+            <div><b>3</b><span>道防剧透闸门</span></div>
+          </div>
+        </div>
+        <div class="hero-import">
+          <h3>+ 导入 / 编译</h3>
+          <label>标题<input id="impTitle" placeholder="例如：灰烬庄园的午夜钟声" /></label>
+          <label>文本（≤ 6000 字效果最佳）
+            <textarea id="impText" rows="5" placeholder="粘贴 TXT 内容，或选择文件…"></textarea>
+          </label>
+          <div class="row">
+            <input type="file" id="impFile" accept=".txt,.md" />
+            <select id="impProfile">
+              <option value="">自动识别分幕风格</option>
+              <option value="closed_circle">封闭圆（阿加莎式）</option>
+              <option value="multi_thread">多线多视角（东野式）</option>
+              <option value="episodic">单元剧</option>
+            </select>
+          </div>
+          <button class="primary" id="btnImport">开始编译</button>
+          <div class="job hidden" id="jobBox">
+            <div class="job-head"><span id="jobStep">排队中</span><span id="jobPct">0%</span></div>
+            <div class="progress"><i id="jobBar"></i></div>
+            <pre class="job-log" id="jobLog"></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h3>书架</h3>
+        <span class="muted">预置世界无需模型即可游玩</span>
+      </div>
+      <div class="shelf" id="bookGrid"></div>
+    </section>
+
+    <!-- ============ 前情提要（牛皮纸卷宗） ============ -->
+    <section id="viewBriefing" class="view">
+      <div class="dossier-wrap">
+        <article class="dossier">
+          <div class="dossier-top">
+            <button class="ink-btn" id="btnBriefingBack">← 书架</button>
+            <span class="dossier-stamp">CASE FILE · 前情提要</span>
+          </div>
+          <h2 id="briefingTitle"></h2>
+          <p class="dossier-sub" id="briefingSub"></p>
+
+          <div class="dossier-cols">
+            <div><span>时间</span><b id="briefTime"></b></div>
+            <div><span>地点</span><b id="briefPlace"></b></div>
+            <div><span>你的身份</span><b id="briefRole"></b></div>
+          </div>
+
+          <hr class="ink-line" />
+
+          <section class="dossier-sec">
+            <h3>发生了什么</h3>
+            <p id="briefBackground"></p>
+            <p class="incident" id="briefIncident"></p>
+          </section>
+
+          <section class="dossier-sec">
+            <h3>你是谁</h3>
+            <div class="player-row">
+              <img id="playerPortrait" alt="你" />
+              <div class="player-copy">
+                <p id="briefYou"></p>
+                <div class="companion-row" id="briefCompanions"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="dossier-sec">
+            <h3>嫌疑人</h3>
+            <div class="suspect-row" id="briefingSuspects"></div>
+          </section>
+
+          <div class="dossier-foot">
+            <p class="objective" id="briefObjective"></p>
+            <button class="seal-btn" id="btnStartGame">开始调查</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ 游戏 ============ -->
+    <section id="viewGame" class="view">
+      <div class="game-head">
+        <button class="ghost" id="btnBack">← 书架</button>
+        <div class="act-line">
+          <span class="act-title" id="actTitle">第一幕</span>
+          <span class="muted" id="actGoal"></span>
+        </div>
+        <div class="act-track" id="actTrack"></div>
+        <div class="head-actions">
+          <button class="ghost" id="btnExport">导出</button>
+          <button class="accuse-btn" id="btnGuess">指认凶手</button>
+        </div>
+      </div>
+
+      <div class="game-grid">
+        <aside class="panel left">
+          <h3 class="panel-title">在场人物</h3>
+          <div id="charList" class="char-list"></div>
+
+          <h3 class="panel-title">证据袋 <span class="muted" id="evCount">0</span></h3>
+          <div id="evidenceBag" class="evidence-bag"></div>
+
+          <div class="act-progress" id="actProgress"></div>
+          <div class="panel-actions">
+            <button class="ghost" id="btnSearch">🔍 搜索现场</button>
+            <button class="ghost" id="btnAdvance">→ 进入下一幕</button>
+          </div>
+        </aside>
+
+        <section class="panel center">
+          <div class="stage" id="stage">
+            <div class="stage-bg" id="stageBg"></div>
+            <div class="stage-people" id="stagePeople"></div>
+            <div class="stage-caption">
+              <b id="sceneTitle">案发现场</b>
+              <span id="sceneTime"></span>
+            </div>
+            <div class="stage-hint" id="stageHint">点击带有光环的角色开始对话</div>
+          </div>
+
+          <div class="chat-dock" id="chatDock">
+            <div class="chat-head">
+              <div class="avatar" id="chatAvatar">？</div>
+              <div>
+                <b id="chatName">选择一位角色</b>
+                <div class="muted" id="chatMood">—</div>
+              </div>
+              <div class="meters">
+                <span>信任 <b id="mTrust">0</b></span>
+                <span>慌张 <b id="mPanic">0</b></span>
+              </div>
+              <button class="ghost tiny" id="btnBlur">×</button>
+            </div>
+            <div class="messages" id="messages"></div>
+            <div class="suggest" id="suggest"></div>
+            <div class="composer">
+              <input id="chatInput" placeholder="问点什么…（试试：你昨晚在哪？）" />
+              <button class="primary" id="btnSend">审问</button>
+            </div>
+          </div>
+        </section>
+
+        <aside class="panel right">
+          <h3 class="panel-title">上帝视角 · 关系图谱</h3>
+          <svg id="graph" viewBox="0 0 300 200" preserveAspectRatio="xMidYMid meet"></svg>
+
+          <h3 class="panel-title">Agent 决策日志</h3>
+          <div class="trace" id="traceBox"></div>
+        </aside>
+      </div>
+    </section>
+
+  </main>
+
+    <!-- ============ 分幕校对 ============ -->
+    <section id="viewReview" class="view">
+      <div class="game-head">
+        <button class="ghost" id="btnReviewBack">← 书架</button>
+        <div class="act-line">
+          <span class="act-title" id="reviewTitle">分幕校对</span>
+          <span class="muted">AI 自动分幕 → 人工校正（保存后记忆与物证按新幕重算）</span>
+        </div>
+        <button class="primary" id="btnReviewSave">保存分幕</button>
+      </div>
+      <div class="review-grid">
+        <aside class="panel">
+          <h3 class="panel-title">幕</h3>
+          <div id="reviewActs"></div>
+        </aside>
+        <section class="panel">
+          <h3 class="panel-title">事件归属 <span class="muted small">金色 = 关键事件</span></h3>
+          <div class="beat-table" id="reviewBeats"></div>
+        </section>
+      </div>
+    </section>
+
+  <button class="log-fab" id="logFab" title="查看记录">记录</button>
+  <div class="overlay hidden" id="logOverlay">
+    <div class="overlay-card">
+      <button class="overlay-close" id="logClose">×</button>
+      <h2>案件记录</h2>
+      <div class="log-body" id="logBody"></div>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="accuseModal">
+    <div class="modal-card accuse-card">
+      <div class="modal-head">
+        <h3>指认真凶</h3>
+        <button class="ghost" id="accuseClose">关闭</button>
+      </div>
+      <p class="muted small" id="accuseHint"></p>
+      <input id="accuseName" placeholder="输入凶手的姓名" />
+      <button class="primary" id="accuseConfirm">提交指认</button>
+      <div id="accuseResult" class="accuse-result"></div>
+      <div class="row hidden" id="accuseChoice">
+        <button class="ghost" id="accuseContinue">继续剧本</button>
+        <button class="primary" id="accuseEnd">结束剧本</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 设置弹层 -->
+  <div class="modal hidden" id="modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>模型与显存</h3>
+        <button class="ghost" id="btnCloseModal">关闭</button>
+      </div>
+      <div id="modelInfo" class="model-info"></div>
+      <div class="row">
+        <button class="ghost" id="btnWarmup">预热模型</button>
+        <button class="ghost danger" id="btnUnload">释放显存</button>
+      </div>
+      <p class="muted small">
+        默认 <code>LLM_PROFILE=dev</code> 使用 qwen3:4b 且 <code>keep_alive=0</code>，请求结束即释放显存；
+        演示时设 <code>LLM_PROFILE=demo</code> 用 qwen3:8b。打游戏前点“释放显存”或运行
+        <code>scripts/game_mode.ps1</code>。
+      </p>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+  <script src="/static/app.js" type="module"></script>
+</body>
+</html>

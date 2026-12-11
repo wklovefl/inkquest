@@ -1,0 +1,71 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.org/simple}
+    ports:
+      - "8080:8000"
+    environment:
+      APP_ENV: prod
+      LLM_PROFILE: ${LLM_PROFILE:-mock}
+      OLLAMA_BASE_URL: http://ollama:11434
+      DATABASE_URL: postgresql+psycopg://inkquest:inkquest@db:5432/inkquest
+      SEED_DIR: /app/data/seed
+      LLM_KEEP_ALIVE: "0"
+      CACHE_ENABLED: "true"
+    volumes:
+      - ./backend/data/seed:/app/data/seed:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      ollama:
+        condition: service_started
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: inkquest
+      POSTGRES_PASSWORD: inkquest
+      POSTGRES_DB: inkquest
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U inkquest -d inkquest"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    # 不向宿主机暴露 11434：避免与本机 Ollama 冲突；api 通过 compose 网络访问
+    expose:
+      - "11434"
+    volumes:
+      - ollama:/root/.ollama
+    restart: unless-stopped
+    # NVIDIA GPU (Linux / WSL2 with nvidia-container-toolkit): uncomment
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+
+  # one-shot: docker compose --profile models up model-pull
+  model-pull:
+    image: ollama/ollama:latest
+    profiles: ["models"]
+    depends_on:
+      - ollama
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["/bin/sh", "-c", "sleep 3; ollama pull ${COMPILE_MODEL:-qwen3:4b}; ollama pull ${NPC_MODEL:-qwen3:4b}"]
+
+volumes:
+  pgdata:
+  ollama:

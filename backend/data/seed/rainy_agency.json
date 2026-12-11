@@ -1,0 +1,311 @@
+{
+  "bundle": {
+    "title": "雨夜事务所",
+    "author": "原创示例 · InkQuest",
+    "language": "zh",
+    "profile": "episodic",
+    "summary": "2 桩案子 · 3 幕 · 3 位当事人 · 5 件证物",
+    "killer": "顾明远",
+    "solution": "遗嘱案的真凶是顾明远：他用三年前留下的旧信纸伪造落款，想趁赵德海病重吞下米行。怀表案只是少爷赵小满偷去当铺，女佣周姨替他隐瞒，与命案无关。",
+    "chapters": [
+      "案件一 · 消失的银怀表",
+      "案件二 · 假遗嘱",
+      "终幕 · 并案"
+    ],
+    "beats": [
+      {
+        "who": [
+          "周姨"
+        ],
+        "what": "赵德海说银怀表不见了，怀疑做了十一年女佣的周姨。",
+        "when_hint": "雨夜",
+        "where": "书房",
+        "is_secret": false,
+        "is_key": false,
+        "act_idx": 1
+      },
+      {
+        "who": [
+          "周姨"
+        ],
+        "what": "周姨说送姜汤时，看见少爷蹲在柜子前。",
+        "when_hint": "当晚",
+        "where": "书房",
+        "is_secret": false,
+        "is_key": false,
+        "act_idx": 1
+      },
+      {
+        "who": [
+          "沈默"
+        ],
+        "what": "沈默把水杯挪开，杯底压着一小片银链。",
+        "when_hint": "当晚",
+        "where": "书房",
+        "is_secret": false,
+        "is_key": true,
+        "act_idx": 1
+      },
+      {
+        "who": [
+          "顾明远"
+        ],
+        "what": "顾明远带来遗嘱，称米行将留给赵德海的侄女。",
+        "when_hint": "三天后",
+        "where": "客厅",
+        "is_secret": false,
+        "is_key": false,
+        "act_idx": 2
+      },
+      {
+        "who": [
+          "阿梨"
+        ],
+        "what": "阿梨发现遗嘱纸张很新，落款的墨却已干了三年。",
+        "when_hint": "三天后",
+        "where": "客厅",
+        "is_secret": false,
+        "is_key": true,
+        "act_idx": 2
+      },
+      {
+        "who": [
+          "沈默",
+          "顾明远"
+        ],
+        "what": "沈默问顾明远：赵先生写字时，右手还是左手。",
+        "when_hint": "三天后",
+        "where": "客厅",
+        "is_secret": false,
+        "is_key": false,
+        "act_idx": 2
+      },
+      {
+        "who": [
+          "周姨"
+        ],
+        "what": "周姨承认怀表是少爷偷去当铺的，她替他瞒着。",
+        "when_hint": "结案前",
+        "where": "厨房",
+        "is_secret": true,
+        "is_key": true,
+        "act_idx": 3
+      },
+      {
+        "who": [
+          "顾明远"
+        ],
+        "what": "顾明远用三年前的旧信纸伪造遗嘱，想趁病重吞下米行。",
+        "when_hint": "结案",
+        "where": "律师楼",
+        "is_secret": true,
+        "is_key": true,
+        "act_idx": 3
+      },
+      {
+        "who": [
+          "阿梨"
+        ],
+        "what": "当铺收据的背面，写着顾明远的名字。",
+        "when_hint": "结案",
+        "where": "当铺",
+        "is_secret": false,
+        "is_key": true,
+        "act_idx": 3
+      }
+    ],
+    "acts": [
+      {
+        "idx": 1,
+        "title": "案件一 · 消失的银怀表",
+        "goal": "查清怀表是谁拿的，以及周姨为什么替人遮掩",
+        "summary": "雨夜、姜汤、杯底的一小片银链。",
+        "beat_count": 3,
+        "scene": "office",
+        "time_of_day": "rain"
+      },
+      {
+        "idx": 2,
+        "title": "案件二 · 假遗嘱",
+        "goal": "验证遗嘱的真伪与落款时间",
+        "summary": "纸是新的，墨是三年前的，问题在纸上。",
+        "beat_count": 3,
+        "scene": "office",
+        "time_of_day": "night"
+      },
+      {
+        "idx": 3,
+        "title": "终幕 · 并案",
+        "goal": "把两桩不相干的事并到一起，指认真凶",
+        "summary": "当铺收据背面那个名字，让所有事连成一条线。",
+        "beat_count": 3,
+        "scene": "office",
+        "time_of_day": "dawn"
+      }
+    ],
+    "characters": [
+      {
+        "name": "阿梨",
+        "aliases": [
+          "助手",
+          "小梨"
+        ],
+        "role": "事务所助手，负责记录与跑腿",
+        "persona": "敏锐、话多，喜欢抢在侦探前面说结论，但常常只说对一半。",
+        "speech_style": "轻快、直白",
+        "secrets": [
+          {
+            "content": "收据背面的名字我早就看见了，我只是想看看先生会不会自己发现。",
+            "act_idx": 3,
+            "evidence_code": "C05",
+            "trust_threshold": 55
+          }
+        ],
+        "appearance": "二十出头，马尾辫，穿米色针织衫，口袋里永远塞着便签和铅笔。"
+      },
+      {
+        "name": "周姨",
+        "aliases": [
+          "女佣",
+          "周婶"
+        ],
+        "role": "赵家女佣，做了十一年",
+        "persona": "谨慎、心软，说话慢，习惯先替别人想。她可以认小错，但不愿连累少爷。",
+        "speech_style": "缓慢、反复解释",
+        "secrets": [
+          {
+            "content": "怀表是少爷偷去当铺的，我替他瞒着，因为太太走前托我照看他。",
+            "act_idx": 2,
+            "evidence_code": "C01",
+            "trust_threshold": 45
+          }
+        ],
+        "appearance": "五十岁上下，盘发，穿深色围裙，说话时习惯把手在围裙上擦一擦。"
+      },
+      {
+        "name": "顾明远",
+        "aliases": [
+          "顾律师",
+          "律师"
+        ],
+        "role": "赵家委托律师",
+        "persona": "斯文、滴水不漏，喜欢用“这是赵先生的意思”结束对话。越是被逼问，笑得越客气。",
+        "speech_style": "礼貌、绕开重点",
+        "secrets": [
+          {
+            "content": "那份遗嘱是我伪造的，落款用了三年前留下的旧信纸。",
+            "act_idx": 2,
+            "evidence_code": "C03",
+            "trust_threshold": 60
+          },
+          {
+            "content": "旧信纸是我三年前替赵先生起草文件时私留下来的。",
+            "act_idx": 3,
+            "evidence_code": "C04",
+            "trust_threshold": 65
+          }
+        ],
+        "appearance": "四十岁，背头，金边眼镜，深灰西装，公文包边角包着铜。"
+      }
+    ],
+    "clues": [
+      {
+        "code": "C01",
+        "name": "银链碎片",
+        "description": "水杯底下压着一小片银链，断口很新。",
+        "room": "书房",
+        "act_idx": 1,
+        "is_key": true,
+        "holder": "赵小满"
+      },
+      {
+        "code": "C02",
+        "name": "姜汤碗",
+        "description": "碗沿还温着，托盘上少了一只杯子。",
+        "room": "书房",
+        "act_idx": 1,
+        "is_key": false,
+        "holder": "周姨"
+      },
+      {
+        "code": "C03",
+        "name": "假遗嘱",
+        "description": "纸张很新，落款墨迹却已干了三年。",
+        "room": "客厅",
+        "act_idx": 2,
+        "is_key": true,
+        "holder": "顾明远"
+      },
+      {
+        "code": "C04",
+        "name": "旧信纸",
+        "description": "与遗嘱同批的信纸，边角有律师事务所的暗纹。",
+        "room": "律师楼",
+        "act_idx": 2,
+        "is_key": true,
+        "holder": "顾明远"
+      },
+      {
+        "code": "C05",
+        "name": "当铺收据",
+        "description": "背面写着一个名字：顾明远。",
+        "room": "当铺",
+        "act_idx": 3,
+        "is_key": true,
+        "holder": "阿梨"
+      }
+    ],
+    "relations": [
+      {
+        "src": "阿梨",
+        "dst": "周姨",
+        "rel_type": "询问",
+        "note": "一个抢着说，一个慢慢答",
+        "act_idx": 1
+      },
+      {
+        "src": "周姨",
+        "dst": "赵德海",
+        "rel_type": "雇佣",
+        "note": "十一年",
+        "act_idx": 1
+      },
+      {
+        "src": "顾明远",
+        "dst": "赵德海",
+        "rel_type": "委托",
+        "note": "遗嘱与米行",
+        "act_idx": 2
+      },
+      {
+        "src": "阿梨",
+        "dst": "顾明远",
+        "rel_type": "对峙",
+        "note": "从一张纸开始",
+        "act_idx": 2
+      }
+    ],
+    "briefing": {
+      "you_are": "你是受托协助调查的搭档。雨夜，你走进这间事务所。",
+      "background": "米行老板赵德海病重。十一天前，他的银怀表不见了；三天前，律师顾明远带来一份遗嘱。",
+      "incident": "怀表案还没查清，遗嘱的纸张却比落款新了三年——有人想趁病吞下整间米行。",
+      "suspects": [
+        "阿梨",
+        "周姨",
+        "顾明远"
+      ],
+      "objective": "把两桩看似不相干的事并到一起，指出真正的主谋。",
+      "time": "连日雨夜 · 深夜",
+      "place": "雨夜事务所",
+      "your_role": "受托协助调查的搭档",
+      "companions": [
+        {
+          "name": "小赵",
+          "role": "辖区警员",
+          "note": "负责调取当铺与律师楼的记录，动作慢但可靠。"
+        }
+      ]
+    }
+  },
+  "source_text": ""
+}

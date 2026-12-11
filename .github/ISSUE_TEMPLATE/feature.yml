@@ -1,0 +1,22 @@
+name: Feature request
+description: 提一个可落地的功能建议
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 你想解决什么问题
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议的做法
+      description: 是否影响 IR / 分幕 / 防剧透闸门？
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: 涉及模块
+      options: [compiler, game, llm, api, frontend, docs, deployment]

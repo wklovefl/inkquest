@@ -1,0 +1,28 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.db
+*.db-wal
+*.db-shm
+*.sqlite3
+.env
+.env.local
+
+# user-supplied copyrighted texts & compiled bundles: NEVER commit
+backend/data/private/
+backend/data/seed/*.tmp
+
+node_modules/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.idea/
+.vscode/
+*.log
+
+# user/AI supplied art (drop-in overrides)
+backend/data/art/*/*.png
+backend/data/art/*/*.jpg
+backend/data/art/*/*.jpeg
+backend/data/art/*/*.webp

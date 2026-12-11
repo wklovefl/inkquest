@@ -1,0 +1,411 @@
+{
+  "bundle": {
+    "title": "灰烬庄园的午夜钟声",
+    "author": "原创示例 · InkQuest",
+    "language": "zh",
+    "profile": "closed_circle",
+    "summary": "3 章 · 3 幕 · 3 位角色 · 8 件物证",
+    "killer": "严伯",
+    "solution": "严伯为二十年前死在大火里的女儿复仇：他在午夜钟响前取走旧账册，把掺了镇静剂的酒放在沈砚秋手边，再从里面插好窗栓，制造出一间密室。",
+    "chapters": [
+      "第一章 雪夜来客",
+      "第二章 午夜钟声",
+      "第三章 灰烬之下"
+    ],
+    "beats": [
+      {
+        "who": [
+          "沈砚秋",
+          "严伯"
+        ],
+        "what": "沈砚秋在餐厅敲了敲杯沿，说今年的冬天比二十年前还冷。",
+        "when_hint": "傍晚",
+        "where": "餐厅",
+        "is_secret": false,
+        "is_key": false,
+        "act_idx": 1
+      },
+      {
+        "who": [
+          "阿棠"
+        ],
+        "what": "阿棠经过书房门口，听见门里有一声轻响，像什么东西被推到墙角。",
+        "when_hint": "夜里十点",
+        "where": "走廊",
+        "is_secret": false,
+        "is_key": false,
+        "act_idx": 1
+      },
+      {
+        "who": [
+          "顾行舟"
+        ],
+        "what": "顾行舟傍晚抵达，药箱锁扣上有一道新的划痕。",
+        "when_hint": "傍晚",
+        "where": "玄关",
+        "is_secret": false,
+        "is_key": false,
+        "act_idx": 1
+      },
+      {
+        "who": [
+          "沈砚秋",
+          "严伯"
+        ],
+        "what": "沈砚秋在晚宴提起二十年前的大火，严伯手一抖，把酒洒在桌布上。",
+        "when_hint": "晚饭时",
+        "where": "餐厅",
+        "is_secret": true,
+        "is_key": false,
+        "act_idx": 1
+      },
+      {
+        "who": [
+          "阿棠"
+        ],
+        "what": "午夜钟响到第七声时，走廊上有人快步走过。",
+        "when_hint": "午夜",
+        "where": "走廊",
+        "is_secret": false,
+        "is_key": true,
+        "act_idx": 2
+      },
+      {
+        "who": [
+          "沈砚秋"
+        ],
+        "what": "钟响到第十声时，书房方向传来一声闷响。",
+        "when_hint": "午夜",
+        "where": "书房",
+        "is_secret": false,
+        "is_key": true,
+        "act_idx": 2
+      },
+      {
+        "who": [
+          "阿棠",
+          "严伯"
+        ],
+        "what": "清晨阿棠发现书房门从里面反锁，严伯拿钥匙的手一直在抖。",
+        "when_hint": "第二天清晨",
+        "where": "书房",
+        "is_secret": false,
+        "is_key": true,
+        "act_idx": 2
+      },
+      {
+        "who": [
+          "顾行舟",
+          "阿棠"
+        ],
+        "what": "沈砚秋倒在书桌后，怀表停在十二点零七分，桌上有半杯带苦杏仁味的酒。",
+        "when_hint": "清晨",
+        "where": "书房",
+        "is_secret": false,
+        "is_key": true,
+        "act_idx": 2
+      },
+      {
+        "who": [
+          "严伯"
+        ],
+        "what": "窗栓上有几道新鲜划痕，抽屉里那本记着旧账的册子不见了。",
+        "when_hint": "上午",
+        "where": "书房",
+        "is_secret": true,
+        "is_key": true,
+        "act_idx": 2
+      },
+      {
+        "who": [
+          "阿棠"
+        ],
+        "what": "阿棠在楼梯下面捡到一小截烧过的纸，边角留着一个“讣”字。",
+        "when_hint": "下午",
+        "where": "楼梯",
+        "is_secret": false,
+        "is_key": false,
+        "act_idx": 3
+      },
+      {
+        "who": [
+          "顾行舟",
+          "阿棠"
+        ],
+        "what": "顾行舟的药箱少了一瓶镇静剂；阿棠承认看见他午夜前从书房方向出来。",
+        "when_hint": "下午",
+        "where": "客房",
+        "is_secret": true,
+        "is_key": true,
+        "act_idx": 3
+      },
+      {
+        "who": [
+          "严伯"
+        ],
+        "what": "严伯承认自己取走账册、放下那杯酒，为二十年前死在大火里的女儿复仇。",
+        "when_hint": "黄昏",
+        "where": "大厅",
+        "is_secret": true,
+        "is_key": true,
+        "act_idx": 3
+      }
+    ],
+    "acts": [
+      {
+        "idx": 1,
+        "title": "序幕 · 雪夜齐聚",
+        "goal": "观察三位当事人，找出晚宴上的异常",
+        "summary": "暴雪封山，四个人围坐在长桌前，旧事被一句“二十年前”重新翻出来。",
+        "beat_count": 4,
+        "scene": "hall",
+        "time_of_day": "dusk"
+      },
+      {
+        "idx": 2,
+        "title": "第二幕 · 午夜钟声",
+        "goal": "查清 23:30 到 00:10 之间每个人的行踪",
+        "summary": "钟响十二下，书房反锁，死者身边只有一只停摆的怀表和半杯苦酒。",
+        "beat_count": 5,
+        "scene": "study",
+        "time_of_day": "night"
+      },
+      {
+        "idx": 3,
+        "title": "终幕 · 灰烬之下",
+        "goal": "指认真凶，还原二十年前的旧案",
+        "summary": "一张烧剩的讣告，把所有人的秘密连成了一条线。",
+        "beat_count": 3,
+        "scene": "study",
+        "time_of_day": "dawn"
+      }
+    ],
+    "characters": [
+      {
+        "name": "严伯",
+        "aliases": [
+          "老管家",
+          "严管家"
+        ],
+        "role": "庄园管家，服侍沈家二十六年",
+        "persona": "说话低缓、礼数周全，习惯把情绪收在袖子里。对主人的命令从不反驳，但提到“二十年前”时会失态。",
+        "speech_style": "低缓、恭敬，句子很短",
+        "secrets": [
+          {
+            "content": "午夜前我进过书房，取走了那本旧账册，也把窗户从里面插好了。",
+            "act_idx": 2,
+            "evidence_code": "C08",
+            "trust_threshold": 65
+          },
+          {
+            "content": "二十年前死在那场大火里的女工，是我的女儿。",
+            "act_idx": 3,
+            "evidence_code": "C06",
+            "trust_threshold": 70
+          }
+        ],
+        "appearance": "六十岁上下，头发花白，穿深灰长衫，袖口常沾烛蜡，右手戴一枚旧银戒。"
+      },
+      {
+        "name": "阿棠",
+        "aliases": [
+          "女仆",
+          "小棠"
+        ],
+        "role": "十九岁的女仆，严伯从镇上招来",
+        "persona": "胆小、手脚轻，习惯躲在门后听动静。她记得住每个人走过走廊的时间，但不敢主动说。",
+        "speech_style": "轻声、迟疑，常带“我、我不知道”",
+        "secrets": [
+          {
+            "content": "钟响第七声时，我看见有人影往书房去，脚步很快。",
+            "act_idx": 2,
+            "evidence_code": "C02",
+            "trust_threshold": 55
+          },
+          {
+            "content": "那张讣告残片是我捡到的，我知道严伯在找它。",
+            "act_idx": 3,
+            "evidence_code": "C06",
+            "trust_threshold": 60
+          },
+          {
+            "content": "晚饭时严伯听见“二十年前”就把酒洒了，他的手一直在抖。",
+            "act_idx": 1,
+            "evidence_code": "C10",
+            "trust_threshold": 40
+          }
+        ],
+        "appearance": "十九岁，齐肩黑发用蓝布带扎着，穿洗得发白的围裙，手指有薄茧。"
+      },
+      {
+        "name": "顾行舟",
+        "aliases": [
+          "顾医生",
+          "医生"
+        ],
+        "role": "家庭医生，三年前卷入医疗纠纷",
+        "persona": "冷静、话少，习惯先看伤口再看人。他欠沈砚秋人情，也恨他拿这件事拿捏自己。",
+        "speech_style": "冷静、简短，偶尔带一点讽刺",
+        "secrets": [
+          {
+            "content": "我的药箱里少了一瓶镇静剂，但那不是给他准备的。",
+            "act_idx": 2,
+            "evidence_code": "C05",
+            "trust_threshold": 60
+          },
+          {
+            "content": "三年前的医疗纠纷是沈砚秋替我压下去的，代价是我替他隐瞒药方。",
+            "act_idx": 3,
+            "evidence_code": "C08",
+            "trust_threshold": 75
+          },
+          {
+            "content": "我的药箱被人动过，少了一瓶镇静剂——我发誓不是我拿的。",
+            "act_idx": 1,
+            "evidence_code": "C09",
+            "trust_threshold": 45
+          }
+        ],
+        "appearance": "三十余岁，黑色短发，戴细框眼镜，白大褂外披一件深色呢大衣。"
+      }
+    ],
+    "clues": [
+      {
+        "code": "C01",
+        "name": "停摆的怀表",
+        "description": "表针停在十二点零七分，表盖内侧有一道细小划痕。",
+        "room": "书房",
+        "act_idx": 2,
+        "is_key": true,
+        "holder": "沈砚秋"
+      },
+      {
+        "code": "C02",
+        "name": "反锁的书房门",
+        "description": "门从里面反锁，钥匙插在锁眼里，像一间密室。",
+        "room": "走廊",
+        "act_idx": 2,
+        "is_key": true,
+        "holder": ""
+      },
+      {
+        "code": "C03",
+        "name": "苦杏仁味的酒杯",
+        "description": "半杯残酒，凑近能闻到苦杏仁味，杯口只有死者自己的指纹。",
+        "room": "书房",
+        "act_idx": 2,
+        "is_key": true,
+        "holder": "沈砚秋"
+      },
+      {
+        "code": "C04",
+        "name": "窗栓上的划痕",
+        "description": "窗栓有几道新鲜划痕，像被细线从外面拨动过。",
+        "room": "书房",
+        "act_idx": 2,
+        "is_key": true,
+        "holder": ""
+      },
+      {
+        "code": "C05",
+        "name": "缺失的镇静剂",
+        "description": "药箱里少了一瓶镇静剂，锁扣上有新划痕。",
+        "room": "客房",
+        "act_idx": 3,
+        "is_key": true,
+        "holder": "顾行舟"
+      },
+      {
+        "code": "C06",
+        "name": "烧剩的讣告残片",
+        "description": "楼梯下捡到的纸片，边角留着一个“讣”字。",
+        "room": "楼梯",
+        "act_idx": 3,
+        "is_key": true,
+        "holder": "阿棠"
+      },
+      {
+        "code": "C07",
+        "name": "袖口的烛蜡",
+        "description": "严伯袖口沾着一点烛蜡，和书房里的蜡烛同一颜色。",
+        "room": "大厅",
+        "act_idx": 1,
+        "is_key": false,
+        "holder": "严伯"
+      },
+      {
+        "code": "C08",
+        "name": "旧账册",
+        "description": "记着二十年来每一笔被压下去的钱和名字，案发后从抽屉里消失。",
+        "room": "书房",
+        "act_idx": 3,
+        "is_key": true,
+        "holder": "严伯"
+      },
+      {
+        "code": "C09",
+        "name": "药箱锁扣的划痕",
+        "description": "顾行舟药箱的锁扣被撬过，里面少了一瓶镇静剂。",
+        "room": "玄关",
+        "act_idx": 1,
+        "is_key": true,
+        "holder": "顾行舟"
+      },
+      {
+        "code": "C10",
+        "name": "桌布上的酒渍",
+        "description": "晚宴上严伯听到“二十年前”四个字，手一抖把酒洒了。",
+        "room": "餐厅",
+        "act_idx": 1,
+        "is_key": false,
+        "holder": "严伯"
+      }
+    ],
+    "relations": [
+      {
+        "src": "严伯",
+        "dst": "沈砚秋",
+        "rel_type": "主仆",
+        "note": "二十六年，知道太多旧事",
+        "act_idx": 1
+      },
+      {
+        "src": "阿棠",
+        "dst": "严伯",
+        "rel_type": "同乡",
+        "note": "被严伯招进庄园",
+        "act_idx": 1
+      },
+      {
+        "src": "顾行舟",
+        "dst": "沈砚秋",
+        "rel_type": "医患 / 债",
+        "note": "欠半年诊金，也被人情拿捏",
+        "act_idx": 1
+      },
+      {
+        "src": "阿棠",
+        "dst": "顾行舟",
+        "rel_type": "目击",
+        "note": "午夜看见他从书房方向出来",
+        "act_idx": 3
+      }
+    ],
+    "briefing": {
+      "you_are": "你是沈家旧友请来的客人。暴雪封山，你被迫在灰烬庄园过夜。",
+      "background": "二十年前，这座庄园还不叫灰烬庄园。一场大火烧死了严伯的女儿，沈砚秋用一笔钱压下了所有调查。",
+      "incident": "午夜钟响十二下后，庄园主沈砚秋死在从内反锁的书房里，桌上只有一只停在十二点零七分的怀表和半杯苦酒。",
+      "suspects": [
+        "严伯",
+        "阿棠",
+        "顾行舟"
+      ],
+      "objective": "在雪停之前指出凶手，并还原二十年前那场大火的真相。",
+      "time": "1939 年冬 · 午夜前后",
+      "place": "灰烬庄园 · 宴会厅",
+      "your_role": "受沈家旧友之邀、被暴雪困在庄园的客人",
+      "companions": []
+    }
+  },
+  "source_text": ""
+}
