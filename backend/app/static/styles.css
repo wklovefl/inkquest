@@ -360,15 +360,39 @@ main { max-width: 1400px; margin: 0 auto; padding: 24px 28px 60px; }
 .panel.center { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
 .stage { position: relative; flex: 1; min-height: 340px; overflow: hidden; background: #0d0a08; transition: opacity .35s; }
 .stage.scene-swap { opacity: .2; }
-.stage-bg { position: absolute; inset: 0; background-size: cover; background-position: center; filter: brightness(.92) saturate(1.02); transition: opacity .5s ease; }
-.stage-people { position: absolute; inset: 0; }
+.stage-bg { position: absolute; inset: 0; background-size: cover; background-position: center; filter: brightness(.9) saturate(.96) sepia(.1); transition: opacity .5s ease; }
+.stage::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(40,24,12,.16), rgba(10,8,6,.34)); mix-blend-mode: multiply; }
+.stage-people { position: absolute; inset: 0; z-index: 2; }
 .figure { position: absolute; bottom: 0; width: 26%; max-width: 250px; padding: 0; border: none; background: none; cursor: pointer; transform: translateX(-50%) scale(var(--s, 1)); transform-origin: bottom center; transition: transform .35s ease, opacity .35s ease, filter .35s ease; }
-.figure img { width: 100%; display: block; filter: drop-shadow(0 16px 22px rgba(0, 0, 0, .6)); }
+.figure img {
+  width: 100%; display: block;
+  filter: saturate(.94) contrast(1.02);
+  -webkit-mask-image: linear-gradient(to bottom, #000 76%, transparent 100%);
+          mask-image: linear-gradient(to bottom, #000 76%, transparent 100%);
+}
+.figure::after {
+  content: ""; position: absolute; left: 20%; right: 20%; bottom: 2%; height: 16px;
+  border-radius: 50%; background: radial-gradient(ellipse at center, rgba(0,0,0,.55), transparent 70%);
+  filter: blur(6px); pointer-events: none; z-index: 0;
+}
 .figure .figure-name { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; color: #f2e5c8; font-family: "Songti SC", serif; font-size: 14px; text-shadow: 0 2px 8px #000; }
 .figure .halo { position: absolute; left: 50%; top: 2%; width: 62%; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; border: 2px solid rgba(232, 207, 149, .9); box-shadow: 0 0 26px rgba(232, 207, 149, .7), inset 0 0 34px rgba(232, 207, 149, .28); animation: halo 2.2s ease-in-out infinite; pointer-events: none; }
 @keyframes halo { 0%, 100% { opacity: .55; transform: translateX(-50%) scale(.93); } 50% { opacity: 1; transform: translateX(-50%) scale(1.05); } }
 .stage-people.has-focus .figure:not(.focused) { opacity: .42; filter: brightness(.65) blur(.6px); transform: translateX(-50%) scale(.86); }
 .figure.focused { z-index: 5; transform: translateX(-50%) scale(1.1); }
+.figure.focused img { filter: brightness(1.05) saturate(1) drop-shadow(0 0 14px rgba(255, 215, 130, .28)); }
+.figure.nervous img { filter: brightness(1.06) saturate(.68) contrast(1.05); }
+@keyframes sprite-shake {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  25% { transform: translateX(-4px) rotate(-.4deg); }
+  75% { transform: translateX(4px) rotate(.4deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .figure.nervous img { animation: sprite-shake .42s ease-in-out 2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .figure.nervous img { animation: none; }
+}
 .stage-caption { position: absolute; left: 14px; top: 12px; display: flex; gap: 10px; align-items: baseline; background: rgba(8, 6, 5, .58); border: 1px solid rgba(201, 164, 92, .25); padding: 6px 12px; border-radius: 6px; }
 .stage-caption b { font-family: "Songti SC", serif; color: var(--gold-2); font-size: 15px; }
 .stage-caption span { color: #c3b294; font-size: 11px; letter-spacing: .1em; }

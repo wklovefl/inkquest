@@ -8,7 +8,7 @@
 ```
 $ python -m pytest -q
 .......................................                                  [100%]
-68 passed
+75 passed
 ```
 
 | 测试文件 | 覆盖点 | 条数 |
@@ -24,6 +24,7 @@ $ python -m pytest -q
 | `test_frontend.py` | app.js 用到的 DOM id 必须存在于 index.html；校对页接线；前端无密钥 | 3 |
 | `test_deploy.py` | compose 服务/端口、Dockerfile 自包含、CI 步骤、.gitignore 保护 | 4 |
 | `test_pipeline.py` | 名字清洗与合并（保留最长名）、物证过滤/去重 | 4 |
+| `test_art_pack.py` | 去背裁切/统一画布/WebP/manifest、webp 覆盖命名 | 7 |
 | `test_art.py` | 前情提要字段/随行人员、立绘确定性/裁切、场景随幕变化、玩家立绘 | 6 |
 | `test_api.py` 新增 | 未完成本幕不能推进；对话后光环消失 | 2 |
 

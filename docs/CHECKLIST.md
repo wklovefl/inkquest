@@ -35,6 +35,7 @@
 - [ ] 「推进下一幕」场景图变化（书房/黎明等）
 - [ ] 「校对」改一条事件并保存，再进游戏确认生效
 - [ ] 「导出记录」能下载 Markdown
+- [ ] （可选）`python tools/art_pack.py --book 1 --kind portrait --raw art_src/ashcroft` 生成 `manifest.json`
 - [ ] `git status` 为空；`git ls-files` 不含 `.env` / `*.db` / `data/private`
 - [ ] 断网 + `LLM_PROFILE=mock` 仍能进游戏（离线兜底）
 - [ ] 提交物里没有第三方版权小说全文（见 `NOTICE.md`）

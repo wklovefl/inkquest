@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.3.1] - 2026-12-12
+
+### Added
+- `docs/ART_BIBLE.md`：统一画风锚点、负面词、12 个角色 + 9 个场景的英文 Prompt、QA 清单、授权说明。
+- `tools/art_pack.py` + `app/art/pack.py`：去背（rembg 可选）→ 裁切 → 900×1200 统一画布 → WebP(alpha) → `manifest.json`。
+- 舞台质感：立绘底部羽化、接触阴影、统一环境色层、聚焦高亮、慌张抖动（尊重 `prefers-reduced-motion`）。
+- `backend/requirements-art.txt`：可选美术依赖，主镜像不安装。
+
+### Changed
+- 版本 1.3.1；pytest 68 → **75**（新增资产管线 7 条）。
+- `requirements.txt` 增加 Pillow（仅做资产规范化需要）。
+
 ## [1.3.0] - 2026-12-12
 
 ### Added

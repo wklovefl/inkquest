@@ -424,12 +424,21 @@ async function sendChat() {
 function updateState(res) {
   const c = S.session.characters.find((x) => x.name === S.character);
   if (!c) return;
+  const beforePanic = c.panic;
   c.trust = res.trust;
   c.panic = res.panic;
   c.mood = res.mood;
   $("#mTrust").textContent = c.trust;
   $("#mPanic").textContent = c.panic;
   $("#chatMood").textContent = `${c.role || "当事人"} · 情绪：${c.mood}`;
+  const jumped = res.panic - beforePanic >= 15 || res.panic >= 60;
+  if (jumped) {
+    const fig = document.querySelector(`[data-fig="${S.character}"]`);
+    if (fig && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      fig.classList.add("nervous");
+      setTimeout(() => fig.classList.remove("nervous"), 1600);
+    }
+  }
 }
 
 async function presentEvidence(code) {

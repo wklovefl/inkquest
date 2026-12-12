@@ -1,0 +1,3 @@
+# Optional: art post-processing (background removal). Main API image does not need it.
+-r requirements.txt
+rembg[cpu]>=2.0.60

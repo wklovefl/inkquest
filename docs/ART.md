@@ -1,5 +1,7 @@
 # 美术系统（立绘 / 场景）
 
+> 生成用的统一画风、12 个角色 / 9 个场景的英文 Prompt、验收清单：见 [`ART_BIBLE.md`](ART_BIBLE.md)。
+
 ## 为什么用程序化 SVG
 
 - **离线**：不下载模型、不占显存，`mock` 档位也能出图。
@@ -90,3 +92,18 @@ SVG 响应带 `Cache-Control: public, max-age=86400`，真图走 `FileResponse`�
 
 **建议路线**：答辩先用 ①（挑 3~5 张关键立绘/场景），代码零改动；如果要做成产品，再上 ②/③ + 队列缓存（同一角色只生成一次）。
 本项目已经预留 `data/art/` 覆盖机制，任何方案生成的图都能直接接入。
+
+
+## 资产管线（tools/art_pack.py）
+
+```powershell
+pip install "rembg[cpu]"   # 仅做去背时需要
+python tools/art_pack.py --book 1 --kind portrait --raw art_src/ashcroft
+python tools/art_pack.py --book 1 --kind scene --raw art_src/ashcroft/scenes
+```
+
+- 立绘：去背 → 裁掉透明边 → 等比缩放 → 900×1200、底部对齐、头顶 6% 留白 → WebP（alpha）
+- 场景：cover 裁切成 1600×900 → WebP
+- 自动写 `backend/data/art/{book}/manifest.json`（模型/prompt hash/seed/授权/时间）
+
+`rembg` 是可选依赖；主 API 镜像不需要它（见 `backend/requirements-art.txt`）。

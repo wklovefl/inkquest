@@ -13,9 +13,10 @@
 - **默认离线**：Ollama + `qwen3:4b`（开发）/ `qwen3:8b`（演示），不填任何 API Key。
 - **零模型也能玩**：内置 `mock` 引擎与预编译世界包，`git clone` 后立即可玩。
 - **可选云端**：`LLM_PROFILE=api` 接任意 OpenAI 兼容服务（DeepSeek/Qwen/GPT…）。
-- **可量化**：68 条 pytest、防剧透 A/B 脚本、编译缓存与模型 bake-off 工具。
+- **可量化**：75 条 pytest、防剧透 A/B 脚本、编译缓存与模型 bake-off 工具。
 
-> 评审/答辩：先看 [`docs/CHECKLIST.md`](docs/CHECKLIST.md)（5 分钟操作路径 + 评分点证据映射）。
+> 评审/答辩：先看 [`docs/CHECKLIST.md`](docs/CHECKLIST.md)（5 分钟路径 + 评分点证据映射）。
+> 立绘画风与 Prompt：[`docs/ART_BIBLE.md`](docs/ART_BIBLE.md)。
 
 ---
 
@@ -195,7 +196,7 @@ FastAPI 自带交互文档：<http://127.0.0.1:8000/docs>
 
 ```bash
 python scripts/doctor.py                     # 环境自检：依赖 / 种子 / 模型 / Ollama
-pytest -q                                    # 68 条：配置/切片/分幕/记忆/守卫/缓存/API/校对/前端/部署
+pytest -q                                    # 75 条：配置/切片/分幕/记忆/守卫/缓存/API/校对/前端/部署
 python -m ruff check backend/app backend/tests
 python tools/eval_spoiler.py --mode offline  # 30 条诱导剧透，输出拦截率
 python tools/eval_extraction.py              # 用 mock 引擎编译示例文本，对比人工标注
@@ -214,7 +215,7 @@ python tools/bakeoff.py                      # 不同 profile 的编译耗时/�
 
 ```
 ├─ backend/            FastAPI 应用、静态前端、测试、种子数据
-├─ docs/               架构 / UML / IR 规范 / 决策记录 / 评估 / 路演脚本 / 提交清单
+├─ docs/               架构 / UML / IR 规范 / 决策记录 / 评估 / 美术规范 / 路演脚本 / 提交清单
 ├─ scripts/            dev.ps1 / game_mode.ps1 / pull_models.ps1 / 冒烟脚本
 ├─ tools/              评估与模型 bake-off 脚本
 ├─ docker-compose.yml  api + postgres + ollama（可选 profile: models）
