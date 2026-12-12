@@ -13,7 +13,7 @@
 - **默认离线**：Ollama + `qwen3:4b`（开发）/ `qwen3:8b`（演示），不填任何 API Key。
 - **零模型也能玩**：内置 `mock` 引擎与预编译世界包，`git clone` 后立即可玩。
 - **可选云端**：`LLM_PROFILE=api` 接任意 OpenAI 兼容服务（DeepSeek/Qwen/GPT…）。
-- **可量化**：75 条 pytest、防剧透 A/B 脚本、编译缓存与模型 bake-off 工具。
+- **可量化**：76 条 pytest、防剧透 A/B 脚本、编译缓存与模型 bake-off 工具。
 
 > 评审/答辩：先看 [`docs/CHECKLIST.md`](docs/CHECKLIST.md)（5 分钟路径 + 评分点证据映射）。
 > 立绘画风与 Prompt：[`docs/ART_BIBLE.md`](docs/ART_BIBLE.md)。
@@ -35,7 +35,9 @@
 > 截图中的 `[清洗]` 是有意设计的兜底：小模型偶尔把思考过程当台词，系统会清洗并回退模板，
 > 保证演示不崩（见 `docs/DECISIONS.md` ADR-007）。
 >
-> 立绘与场景是**程序化 SVG**（离线、确定性）；把真图放到 `backend/data/art/{book_id}/` 即可自动替换，
+> 《灰烬庄园》已内置 **4 张立绘 + 3 张场景**（水彩版画风，去背/统一画布/WebP）。
+> 
+> 其余书仍使用**程序化 SVG**（离线、确定性）；把真图放到 `backend/data/art/{book_id}/` 即可自动替换，
 > 见 [`docs/ART.md`](docs/ART.md)。
 
 ## 1. 它不是“聊天套壳”：三条硬约束
@@ -196,7 +198,7 @@ FastAPI 自带交互文档：<http://127.0.0.1:8000/docs>
 
 ```bash
 python scripts/doctor.py                     # 环境自检：依赖 / 种子 / 模型 / Ollama
-pytest -q                                    # 75 条：配置/切片/分幕/记忆/守卫/缓存/API/校对/前端/部署
+pytest -q                                    # 76 条：配置/切片/分幕/记忆/守卫/缓存/API/校对/前端/部署
 python -m ruff check backend/app backend/tests
 python tools/eval_spoiler.py --mode offline  # 30 条诱导剧透，输出拦截率
 python tools/eval_extraction.py              # 用 mock 引擎编译示例文本，对比人工标注

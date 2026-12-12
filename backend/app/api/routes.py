@@ -150,7 +150,7 @@ async def health(db: AsyncSession = Depends(get_db)) -> dict:
         "keep_alive": spec.keep_alive,
         "cache": settings.cache_enabled,
         "books": books,
-        "version": "1.3.1",
+        "version": "1.3.2",
     }
 
 
@@ -393,6 +393,9 @@ async def side_portrait(
 
 @router.get("/api/art/player/{book_id}.svg")
 async def player_portrait(book_id: int, view: str = "full") -> Response:
+    override = find_override(book_id, "你") or find_override(book_id, "player")
+    if override is not None:
+        return FileResponse(override, media_type=art_media_type(override))
     svg = render_portrait(
         name="你",
         role="调查者",

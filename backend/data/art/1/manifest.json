@@ -1,0 +1,109 @@
+{
+  "book_id": 1,
+  "title": "灰烬庄园的午夜钟声",
+  "generated_at": "2026-12-12T09:20:05+00:00",
+  "canvas": {
+    "portrait": [
+      900,
+      1200
+    ],
+    "scene": [
+      1600,
+      900
+    ],
+    "headroom": 0.06
+  },
+  "assets": [
+    {
+      "name": "严伯",
+      "kind": "portrait",
+      "output": "backend/data/art/1/严伯.webp",
+      "width": 900,
+      "height": 1200,
+      "bytes": 160200,
+      "sha256": "580917fd1a24898784e1d756b4933587353b3afdef4d13406b357182ffb7ee32",
+      "source": "cloud-generated",
+      "model": "isnet-general-use",
+      "bg_removed": true,
+      "created_at": "2026-12-12T09:20:05+00:00"
+    },
+    {
+      "name": "阿棠",
+      "kind": "portrait",
+      "output": "backend/data/art/1/阿棠.webp",
+      "width": 900,
+      "height": 1200,
+      "bytes": 138036,
+      "sha256": "6572fb51a2eda7ec037f3700938a0e1971d8aa427be0640636d93e30dde9cf07",
+      "source": "cloud-generated",
+      "model": "isnet-general-use",
+      "bg_removed": true,
+      "created_at": "2026-12-12T09:20:05+00:00"
+    },
+    {
+      "name": "顾行舟",
+      "kind": "portrait",
+      "output": "backend/data/art/1/顾行舟.webp",
+      "width": 900,
+      "height": 1200,
+      "bytes": 244914,
+      "sha256": "85a2a68d53261deed03053c8e6547cff11a0911d111d03384f139cddf3e22d35",
+      "source": "cloud-generated",
+      "model": "isnet-general-use",
+      "bg_removed": true,
+      "created_at": "2026-12-12T09:20:05+00:00"
+    },
+    {
+      "name": "你",
+      "kind": "portrait",
+      "output": "backend/data/art/1/你.webp",
+      "width": 900,
+      "height": 1200,
+      "bytes": 201196,
+      "sha256": "26eb58cb5c60e5e632b36a4ffcce91976d797202fb5cfb301a99046bf0625904",
+      "source": "cloud-generated",
+      "model": "isnet-general-use",
+      "bg_removed": true,
+      "created_at": "2026-12-12T09:20:05+00:00"
+    },
+    {
+      "name": "scene_1",
+      "kind": "scene",
+      "output": "backend/data/art/1/scene_1.webp",
+      "width": 1600,
+      "height": 900,
+      "bytes": 509390,
+      "sha256": "a72608bf91a79e56820659f0315f4f3911b23cc26c1924c60bedf886c55e580e",
+      "source": "cloud-generated",
+      "model": "trim",
+      "bg_removed": false,
+      "created_at": "2026-12-12T09:20:05+00:00"
+    },
+    {
+      "name": "scene_2",
+      "kind": "scene",
+      "output": "backend/data/art/1/scene_2.webp",
+      "width": 1600,
+      "height": 900,
+      "bytes": 364644,
+      "sha256": "29284bc78d0eaacb982617bd636ab99f2c02515e6d8906116a91283dafa170c0",
+      "source": "cloud-generated",
+      "model": "trim",
+      "bg_removed": false,
+      "created_at": "2026-12-12T09:20:05+00:00"
+    },
+    {
+      "name": "scene_3",
+      "kind": "scene",
+      "output": "backend/data/art/1/scene_3.webp",
+      "width": 1600,
+      "height": 900,
+      "bytes": 331678,
+      "sha256": "13f9b9f3792b46b363a3a6b3b15b85447cb4272a7fa843da77da7d976a2e170f",
+      "source": "graded-from-scene_2",
+      "model": "color-grade",
+      "bg_removed": false,
+      "created_at": "2026-12-12T09:20:05+00:00"
+    }
+  ]
+}

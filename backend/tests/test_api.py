@@ -4,7 +4,7 @@ async def test_health_reports_mock_engine(client):
     data = resp.json()
     assert data["status"] == "ok"
     assert data["provider"] == "mock"
-    assert data["version"] == "1.3.1"
+    assert data["version"] == "1.3.2"
 
 
 async def test_seed_book_is_available(client):

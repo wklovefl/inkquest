@@ -22,7 +22,7 @@ dist/
 *.log
 
 # user/AI supplied art (drop-in overrides)
-backend/data/art/*/*.png
-backend/data/art/*/*.jpg
-backend/data/art/*/*.jpeg
-backend/data/art/*/*.webp
+
+# raw generated art (large, not distributed)
+backend/data/art/src/
+art_src/

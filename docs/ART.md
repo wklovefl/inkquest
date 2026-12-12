@@ -107,3 +107,16 @@ python tools/art_pack.py --book 1 --kind scene --raw art_src/ashcroft/scenes
 - 自动写 `backend/data/art/{book}/manifest.json`（模型/prompt hash/seed/授权/时间）
 
 `rembg` 是可选依赖；主 API 镜像不需要它（见 `backend/requirements-art.txt`）。
+
+
+## 已内置资产（灰烬庄园 · book_id=1）
+
+| 文件 | 尺寸 | 说明 |
+|---|---|---|
+| `严伯.webp` / `阿棠.webp` / `顾行舟.webp` / `你.webp` | 900×1200 | rembg(isnet) 去背、底边对齐、头顶 6% 留白 |
+| `scene_1.webp` | 1600×900 | 宴会厅 · 黄昏 |
+| `scene_2.webp` | 1600×900 | 书房 · 午夜 |
+| `scene_3.webp` | 1600×900 | 书房 · 黎明（由 scene_2 调色派生） |
+| `manifest.json` | — | 来源 / 模型 / 去背 / sha256 / 画布 |
+
+原始生成图在 `backend/data/art/src/`，已在 `.gitignore` 中排除，不随仓库分发。

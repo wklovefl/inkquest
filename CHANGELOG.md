@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.3.2] - 2026-12-12
+
+### Added
+- 《灰烬庄园的午夜钟声》内置美术包：4 张角色立绘（含“你”）+ 3 张场景（黄昏/午夜/黎明），水彩版画风。
+- 玩家立绘支持 `backend/data/art/{book_id}/你.webp` 覆盖（此前只有角色立绘可覆盖）。
+- `tools/art_pack.py` 支持场景水印裁边（`--trim-right/--trim-bottom`）。
+
+### Fixed
+- 前情提要中透明立绘出现深色方块（改为 `mix-blend-mode: multiply` + 透明底）。
+
+### Changed
+- 版本 1.3.2；Pillow 约束放宽为 `>=11.2,<14`（rembg 会升级 Pillow）。
+
 ## [1.3.1] - 2026-12-12
 
 ### Added

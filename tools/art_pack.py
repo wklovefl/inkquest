@@ -62,6 +62,8 @@ def main() -> None:
     parser.add_argument("--alpha-matting", action="store_true", help="better hair edges (slower)")
     parser.add_argument("--quality", type=int, default=88)
     parser.add_argument("--title", default="")
+    parser.add_argument("--trim-right", type=float, default=0.0, help="scene: crop fraction from right (watermark)")
+    parser.add_argument("--trim-bottom", type=float, default=0.0, help="scene: crop fraction from bottom (watermark)")
     args = parser.parse_args()
 
     raw_dir = Path(args.raw)
@@ -77,6 +79,9 @@ def main() -> None:
     records: list[AssetRecord] = []
     for src in sources:
         img = Image.open(src)
+        if args.kind == "scene" and (args.trim_right or args.trim_bottom):
+            w, h = img.size
+            img = img.crop((0, 0, int(w * (1 - args.trim_right)), int(h * (1 - args.trim_bottom))))
         removed = False
         if args.kind == "portrait" and not args.keep_bg:
             img = remove_background(img, args.model, args.alpha_matting)

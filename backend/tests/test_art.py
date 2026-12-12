@@ -19,13 +19,13 @@ async def test_briefing_contains_story_suspects_and_art(client):
 
 
 async def test_portrait_is_deterministic_and_supports_crops(client):
-    url = f"/api/art/portrait/1/{quote("严伯")}.svg"
+    url = f"/api/art/portrait/2/{quote("老周")}.svg"
     first = await client.get(url)
     second = await client.get(url)
     assert first.status_code == 200
     assert "svg" in first.headers["content-type"]
     assert first.text == second.text
-    assert "严伯" in first.text
+    assert "老周" in first.text
     head = await client.get(url + "?view=head")
     assert 'viewBox="108 92 204 196"' in head.text
     card = await client.get(url + "?view=card")
@@ -33,8 +33,8 @@ async def test_portrait_is_deterministic_and_supports_crops(client):
 
 
 async def test_scene_differs_by_act(client):
-    one = await client.get("/api/art/scene/1/1.svg")
-    two = await client.get("/api/art/scene/1/2.svg")
+    one = await client.get("/api/art/scene/2/1.svg")
+    two = await client.get("/api/art/scene/2/2.svg")
     assert one.status_code == 200 and two.status_code == 200
     assert one.text != two.text
     assert 'viewBox="0 0 1600 900"' in one.text
@@ -50,9 +50,19 @@ async def test_game_state_carries_scene_and_portraits(client):
 
 
 async def test_player_portrait_is_available(client):
-    resp = await client.get("/api/art/player/1.svg")
+    resp = await client.get("/api/art/player/2.svg")
     assert resp.status_code == 200
     assert "你" in resp.text
+
+
+async def test_builtin_art_pack_overrides_svg(client):
+    portrait = await client.get(f"/api/art/portrait/1/{quote("严伯")}.svg")
+    player = await client.get("/api/art/player/1.svg")
+    scene = await client.get("/api/art/scene/1/1.svg")
+    for resp in (portrait, player, scene):
+        assert resp.status_code == 200
+        assert resp.headers["content-type"] in ("image/webp", "image/png", "image/jpeg")
+        assert len(resp.content) > 1000
 
 
 async def test_briefing_companions_have_portraits(client):
