@@ -62,7 +62,16 @@ backend/data/art/{book_id}/
 
 支持 `.png / .jpg / .jpeg / .webp`。
 
-优先级：**文件覆盖 > SVG**。刷新页面即可（URL 带 `?v=act` 用于换幕；换图后建议强刷或加版本参数）。
+优先级：**文件覆盖 > SVG**（角色、随行人员、“你”、场景一致）。刷新页面即可（URL 带 `?v=act` 用于换幕；换图后建议强刷或加版本参数）。
+
+## 已内置美术包
+
+| 书 | 立绘 | 场景 | 说明 |
+|---|---|---|---|
+| 灰烬庄园的午夜钟声（1） | 阿棠 / 严伯 / 周姨 / 顾明远 + 你 | 3 幕 | 水彩版画 |
+| 雾港三封信（2） | 老周 / 林素 / 陈默 / 老许 + 你（复用） | 5 幕 | 仓库 / 灯塔，含时间派生 |
+
+每本书带 `manifest.json`（尺寸、sha256、来源），生成脚本见 `tools/art_pack.py`。
 
 ## API
 
@@ -71,6 +80,7 @@ backend/data/art/{book_id}/
 | `GET /api/books/{id}/briefing` | 前情提要 + 嫌疑人 + 立绘 URL |
 | `GET /api/art/portrait/{book_id}/{name}.svg?view=head|card|full` | 角色立绘 |
 | `GET /api/art/player/{book_id}.svg` | “你”的立绘 |
+| `GET /api/art/side/{book_id}/{name}.svg` | 随行人员（companion）立绘，同样支持真图覆盖 |
 | `GET /api/art/scene/{book_id}/{act_idx}.svg` | 当前幕场景 |
 
 SVG 响应带 `Cache-Control: public, max-age=86400`，真图走 `FileResponse`。

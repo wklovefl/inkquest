@@ -150,7 +150,7 @@ async def health(db: AsyncSession = Depends(get_db)) -> dict:
         "keep_alive": spec.keep_alive,
         "cache": settings.cache_enabled,
         "books": books,
-        "version": "1.3.2",
+        "version": "1.3.3",
     }
 
 
@@ -380,6 +380,9 @@ def _svg_response(svg: str) -> Response:
 async def side_portrait(
     book_id: int, name: str, role: str = "", note: str = "", view: str = "card"
 ) -> Response:
+    override = find_override(book_id, name)
+    if override is not None:
+        return FileResponse(override, media_type=art_media_type(override))
     svg = render_portrait(
         name=name,
         role=role or "随行人员",

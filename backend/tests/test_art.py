@@ -19,13 +19,13 @@ async def test_briefing_contains_story_suspects_and_art(client):
 
 
 async def test_portrait_is_deterministic_and_supports_crops(client):
-    url = f"/api/art/portrait/2/{quote("老周")}.svg"
+    url = f"/api/art/portrait/3/{quote("阿梨")}.svg"
     first = await client.get(url)
     second = await client.get(url)
     assert first.status_code == 200
     assert "svg" in first.headers["content-type"]
     assert first.text == second.text
-    assert "老周" in first.text
+    assert "阿梨" in first.text
     head = await client.get(url + "?view=head")
     assert 'viewBox="108 92 204 196"' in head.text
     card = await client.get(url + "?view=card")
@@ -33,8 +33,8 @@ async def test_portrait_is_deterministic_and_supports_crops(client):
 
 
 async def test_scene_differs_by_act(client):
-    one = await client.get("/api/art/scene/2/1.svg")
-    two = await client.get("/api/art/scene/2/2.svg")
+    one = await client.get("/api/art/scene/3/1.svg")
+    two = await client.get("/api/art/scene/3/2.svg")
     assert one.status_code == 200 and two.status_code == 200
     assert one.text != two.text
     assert 'viewBox="0 0 1600 900"' in one.text
@@ -50,7 +50,7 @@ async def test_game_state_carries_scene_and_portraits(client):
 
 
 async def test_player_portrait_is_available(client):
-    resp = await client.get("/api/art/player/2.svg")
+    resp = await client.get("/api/art/player/3.svg")
     assert resp.status_code == 200
     assert "你" in resp.text
 
@@ -69,7 +69,16 @@ async def test_briefing_companions_have_portraits(client):
     book = await _book(client, "雾港三封信")
     data = (await client.get(f"/api/books/{book['id']}/briefing")).json()
     assert data["companions"], "mist_harbor should declare a companion"
-    assert data["companions"][0]["portrait_url"].startswith("/api/art/side/")
-    resp = await client.get(data["companions"][0]["portrait_url"])
+    url = data["companions"][0]["portrait_url"]
+    assert url.startswith("/api/art/side/")
+    resp = await client.get(url)
     assert resp.status_code == 200
-    assert "svg" in resp.headers["content-type"]
+    assert resp.headers["content-type"].startswith("image/")
+
+
+async def test_companion_uses_uploaded_art(client):
+    book = await _book(client, "雾港三封信")
+    resp = await client.get(f"/api/art/side/{book['id']}/老许.svg")
+    assert resp.status_code == 200
+    assert resp.headers["content-type"] == "image/webp"
+    assert len(resp.content) > 1000
