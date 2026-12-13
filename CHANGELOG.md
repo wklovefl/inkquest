@@ -12,6 +12,9 @@
 ### Changed
 - 版本 1.3.3；pytest 76 → **77**（新增 companion 覆盖用例）。
 
+### Docs
+- README 新增「释放 8000 端口」命令（Windows PowerShell / macOS / Linux）。
+
 ## [1.3.2] - 2026-12-12
 
 ### Added

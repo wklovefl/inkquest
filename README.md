@@ -70,6 +70,33 @@ uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
 
 打开 <http://127.0.0.1:8000>，点书架上的《灰烬庄园的午夜钟声》即可游玩。
 
+### 2.1.1 释放 8000 端口（重启前必看）
+
+端口被旧进程占用时，`uvicorn` 会报 `[Errno 10048] error while attempting to bind on address`。先释放再重启：
+
+**Windows PowerShell**
+
+```powershell
+# 1) 查看占用 8000 的进程
+Get-NetTCPConnection -LocalPort 8000 -State Listen
+
+# 2) 释放端口：结束所有监听 8000 的进程
+Get-NetTCPConnection -LocalPort 8000 -State Listen |
+  Select-Object -ExpandProperty OwningProcess -Unique |
+  ForEach-Object { Stop-Process -Id $_ -Force }
+
+# 3) 确认已释放（没有输出即成功）
+Get-NetTCPConnection -LocalPort 8000 -State Listen -ErrorAction SilentlyContinue
+```
+
+**macOS / Linux**
+
+```bash
+lsof -i :8000 -sTCP:LISTEN -t | xargs -r kill -9
+```
+
+释放后重新执行 2.1 的 `uvicorn` 命令（或 `scripts/dev.ps1`）。
+
 ### 2.2 接本地开源模型（作业合规路径）
 
 ```bash
