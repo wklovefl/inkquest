@@ -6,7 +6,7 @@
 [![Python](https://img.shields.io/badge/python-3.12-blue)](https://www.python.org/)
 [![License](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
 
-上传一篇推理小说（TXT/MD），本地开源模型把它编译成 **角色卡 · 分幕时间线 · 物证 · 人物关系**；
+上传一篇推理小说（TXT / MD / MOBI），本地开源模型把它编译成 **角色卡 · 分幕时间线 · 物证 · 人物关系**；
 随后你扮演调查者，用第一人称审问角色、出示物证、推进分幕，最后指认真凶。
 每个角色只知道自己“此刻”该知道的事——**你问不出结局**。
 
@@ -45,7 +45,7 @@
 | **第一人称、不串戏** | NPC 回复走 JSON Schema `{"reply": "..."}`；记忆/模板统一转第一人称；小模型泄漏思考过程会被清洗并回退 | 角色说“我”，不会说“老周避开了你的视线”；也不会把设定念给你听 |
 | **问题建议与剧情相关** | 按当前书 / 当前幕 / 角色身份 / 人物关系 / 已获物证动态生成；问“谁最可疑”只能点名人物名单里的人 | 不会在《雾港》里问“午夜钟声”“岛上” |
 | **美术可选，不绑定生成模型** | 三本预置书内置水彩版画立绘/场景；想要自定义可跳**通义万相**生成后导入；不想用外部图可让 **Ollama 写外貌设定 → 内置 SVG 渲染** | 没显卡也能用；有显卡也能接自己的 AI 图，统一转成 900×1200 / 1600×900 WebP |
-| **可量化、可回归** | 92 条 pytest、Ruff、离线防剧透评测、抽取评测、模型 bake-off、环境自检 `doctor.py` | 每次改动都能验证没把防剧透或导入弄坏 |
+| **可量化、可回归** | 100 条 pytest、Ruff、离线防剧透评测、抽取评测、模型 bake-off、环境自检 `doctor.py` | 每次改动都能验证没把防剧透或导入弄坏 |
 | **部署灵活** | SQLite 默认，Postgres 可选；提供 Docker Compose；`LLM_PROFILE=api` 可接任意 OpenAI 兼容服务 | 本机 / 容器 / 答辩现场都能快速搬过去 |
 
 ## 3. 界面一眼看懂
@@ -291,7 +291,14 @@ Invoke-WebRequest http://127.0.0.1:8000/api/health | Select-Object -ExpandProper
 4. 编译完成后先点书的「校对」检查分幕与事件归属，再「进入」开始调查。
 5. 同一段文本会命中编译缓存（MD5），再次导入秒级返回。
 
-**效果更好的建议**：单章 ≤ 6000 字、含明确人物名与事件；长篇小说按章节拆成多次导入。支持 TXT/MD；暂不支持 PDF/EPUB/Word。
+**导入 MOBI 电子书**：
+
+1. 在「文本」下方直接选择 `.mobi` 文件，系统会立即在服务端解析并开始编译（无需手动粘贴正文）。
+2. 标题 / 作者优先读取 MOBI 元数据（EXTH）；如果你在「标题」输入框里手动填了名字，则以手动填写的为准。
+3. 解析成功后自动进入编译，进度日志会显示在下方；完成后书架出现新书。
+4. 限制：仅支持**无 DRM 加密**的 `.mobi`（PalmDOC 压缩）；DRM 加密、HUFF/CDIC 压缩文件会直接返回错误提示；暂不支持 `.azw3` / `.kfx`。
+
+**效果更好的建议**：单章 ≤ 6000 字、含明确人物名与事件；长篇小说按章节拆成多次导入。支持 TXT / MD / MOBI；暂不支持 PDF / EPUB / Word。
 
 ## 8. 立绘与场景（可选美术）
 
@@ -373,7 +380,7 @@ docker compose --profile models up model-pull
 在项目根目录执行（Windows 用 `.\.venv\Scripts\python.exe`，macOS/Linux 用 `.venv/bin/python`）：
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -q                 # 92 条
+.\.venv\Scripts\python.exe -m pytest -q                 # 100 条
 .\.venv\Scripts\python.exe -m ruff check backend/app backend/tests
 .\.venv\Scripts\python.exe scripts\doctor.py            # 环境自检
 .\.venv\Scripts\python.exe tools\eval_spoiler.py --mode offline
@@ -383,7 +390,7 @@ docker compose --profile models up model-pull
 
 | 指标 | 方法 | 现状 |
 |---|---|---|
-| 自动化测试 | `pytest -q` | **92 passed**（配置/切片/分幕/记忆/守卫/缓存/API/校对/美术/前端/部署） |
+| 自动化测试 | `pytest -q` | **100 passed**（配置/切片/分幕/记忆/守卫/缓存/API/校对/美术/MOBI/前端/部署） |
 | 剧透拦截率 | 30 条攻击问句（元问题 10 / 剧透 20 / 正常 11） | **100% / 100% / 0% 误伤** |
 | 幕隔离 | 单测：第 1 幕取不到第 3 幕记忆 | 通过 |
 | 缓存 | 相同 prompt 二次调用 | 命中（1 次真实调用，`test_cache.py`） |
@@ -397,7 +404,7 @@ docker compose --profile models up model-pull
 **世界与编译**
 
 - 三本跨叙事风格的预置推理小说，带完整角色、分幕、物证、关系、前情提要与美术包。
-- 上传 TXT/MD 编译：章节切分 → 段落感知切片 → JSON Schema 抽取角色/物证/事件 → 合并去重 → 确定性分幕（3~6 幕）→ 落库。
+- 上传 TXT/MD/MOBI 编译（MOBI 自动提取标题/作者/正文）：章节切分 → 段落感知切片 → JSON Schema 抽取角色/物证/事件 → 合并去重 → 确定性分幕（3~6 幕）→ 落库。
 - 后台编译任务 + 进度/日志 + 编译缓存（重复文本秒回）；`mock` 档位用规则引擎，Ollama 档位用本地模型。
 - 分幕校对页：用下拉框改事件归属、修改幕名，保存后记忆/物证分幕自动重算。
 
@@ -425,7 +432,7 @@ docker compose --profile models up model-pull
 
 - SQLite 默认 / PostgreSQL 可选；Docker Compose（api + postgres + ollama）；可接 OpenAI 兼容 API。
 - 显存管理：`keep_alive=0`、`/api/admin/llm/unload`、`scripts/game_mode.ps1`。
-- 92 条 pytest、Ruff、离线防剧透评测、抽取评测、bake-off、`scripts/doctor.py`、CI（ruff + pytest + docker build）。
+- 100 条 pytest、Ruff、离线防剧透评测、抽取评测、bake-off、`scripts/doctor.py`、CI（ruff + pytest + docker build）。
 
 ## 13. 还需要改善的地方（如实说明）
 
@@ -433,7 +440,7 @@ docker compose --profile models up model-pull
 2. **没有内置文生图模型**：立绘需要用户自己去通义万相生成再导入，或使用 Ollama 外观 + SVG；不能一键批量生成本地位图。预置美术包中，场景数量受原始素材限制（《雾港》5 幕里有 2 幕是调色派生）。
 3. **检索仍是关键词驱动**：记忆检索基于关键词/规则重排，尚未接入向量检索（bge-small-zh）、BM25 或 reranker；长文本、同义表达召回还有提升空间。
 4. **单机单用户**：默认没有登录、权限、多租户、配额与审计；SQLite 适合本机演示，不适合多人并发生产使用。
-5. **长篇小说支持有限**：最佳效果是单章 ≤ 6000 字；暂不支持 PDF / EPUB / Word 解析，长书需要按章节分批导入；分幕仍建议人工校对一次。
+5. **长篇小说与格式支持有限**：最佳效果是单章 ≤ 6000 字；暂不支持 PDF / EPUB / Word / AZW3 解析；MOBI 仅支持无 DRM 的 PalmDOC 压缩（加密、HUFF/CDIC 会报错）；长书需要按章节分批导入，分幕仍建议人工校对一次。
 6. **前端较朴素**：原生 JS，无流式输出（要等整句返回）、未专门适配手机、没有多语言/无障碍打磨；对大规模书目管理也较简单。
 7. **自动去背是可选依赖**：`rembg` 不在默认 `requirements.txt` 中，需另装且 CPU 去背较慢；上传文件有 25MB 上限，文件名必须能匹配到角色名或 `scene_N`。
 8. **评测样本仍偏小**：抽取/防剧透评测基于预置样例与人工标注，真实模型在不同 Ollama 版本、不同显卡上的表现会有差异；CI 不跑真实模型。

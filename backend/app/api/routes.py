@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.compiler.mobi import MobiError, looks_like_mobi, parse_mobi
 from app.compiler.pipeline import BookCompiler, sha256_text
 from app.art import looks as art_looks
 from app.art import manage as art_manage
@@ -157,7 +158,7 @@ async def health(db: AsyncSession = Depends(get_db)) -> dict:
         "keep_alive": spec.keep_alive,
         "cache": settings.cache_enabled,
         "books": books,
-        "version": "1.4.2",
+        "version": "1.5.0",
     }
 
 
@@ -299,12 +300,25 @@ async def upload_book(
     db: AsyncSession = Depends(get_db),
 ) -> dict:
     raw = await file.read()
-    try:
-        text = raw.decode("utf-8")
-    except UnicodeDecodeError:
-        text = raw.decode("gbk", errors="ignore")
-    name = title.strip() or (file.filename or "未命名").rsplit(".", 1)[0]
-    info = await _create_import(db, name, text, author, profile or None)
+    filename = file.filename or "未命名"
+    detected_title = ""
+    detected_author = ""
+    if filename.lower().endswith(".mobi") or looks_like_mobi(raw):
+        try:
+            book = parse_mobi(raw)
+        except MobiError as exc:
+            raise AppError(str(exc)) from exc
+        text = book.text
+        detected_title = book.title
+        detected_author = book.author
+    else:
+        try:
+            text = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            text = raw.decode("gbk", errors="ignore")
+    name = title.strip() or detected_title.strip() or filename.rsplit(".", 1)[0]
+    writer = author.strip() or detected_author.strip()
+    info = await _create_import(db, name, text, writer, profile or None)
     if info["job_id"]:
         background.add_task(_run_compile, info["book_id"], info["job_id"], profile or None)
     return info

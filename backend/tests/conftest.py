@@ -21,6 +21,7 @@ import httpx  # noqa: E402
 
 @pytest.fixture()
 async def db_session():
+    from app.db import models  # noqa: F401 - register tables before create_all
     from app.db.session import configure_database, dispose_db, get_session_factory, init_db
 
     if _TMP.exists():

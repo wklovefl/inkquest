@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.5.0] - 2026-12-16
+
+### Added
+- 支持无 DRM 的 MOBI 电子书导入：`backend/app/compiler/mobi.py`（纯 Python、无新增依赖）解析 PalmDOC 压缩 1/2、UTF-8/CP1252/GBK、MOBI 标题与 EXTH 作者、HTML 转段落文本；拒绝加密 DRM 与 HUFF/CDIC 并给出明确提示。
+- `POST /api/books/upload` 识别 `.mobi`（也按文件头 `BOOKMOBI/TEXtREAd` 识别），标题/作者优先取 MOBI 元数据；前端文件选择支持 `.mobi`，选中即上传解析并编译。
+- 测试：`test_mobi.py` 新增 8 条（解析、压缩、尾数据裁剪、HTML 清洗、元数据、DRM/坏文件、上传编译）。
+
+### Fixed
+- 测试夹具：`conftest.py` 在 `init_db` 前导入模型，保证测试文件可单独运行（不再依赖其他测试碰巧先加载模型）。
+
+### Changed
+- 版本 1.5.0；pytest 92 → **100**。
+
 ## [1.4.2] - 2026-12-16
 
 ### Fixed

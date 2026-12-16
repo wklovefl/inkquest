@@ -81,9 +81,46 @@ async function loadBooks() {
 
 /* ---------------- import ---------------- */
 
+async function uploadBookFile(file) {
+  const fd = new FormData();
+  fd.append("file", file, file.name);
+  fd.append("title", $("#impTitle").value.trim());
+  fd.append("author", "");
+  fd.append("profile", $("#impProfile").value || "");
+  const btn = $("#btnImport");
+  btn.disabled = true;
+  btn.textContent = "解析中…";
+  setJobUI({ step: "解析 MOBI…", progress: 0, log: [] });
+  try {
+    const res = await fetch("/api/books/upload", { method: "POST", body: fd });
+    const info = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(info?.error?.message || `${res.status} ${res.statusText}`);
+    if (info.cached) {
+      toast("命中编译缓存，秒级加载完成");
+    } else {
+      const job = await pollJob(info.job_id);
+      toast(job.status === "done" ? "编译完成，进入书架" : `编译失败：${job.message || ""}`);
+    }
+    $("#impText").value = "";
+    await loadBooks();
+    await loadHealth();
+  } catch (err) {
+    toast(String(err.message || err));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "开始编译";
+  }
+}
+
 $("#impFile").addEventListener("change", async (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
+  if (file.name.toLowerCase().endsWith(".mobi")) {
+    toast(`正在解析 MOBI：${file.name}`);
+    await uploadBookFile(file);
+    e.target.value = "";
+    return;
+  }
   const text = await file.text();
   $("#impText").value = text;
   if (!$("#impTitle").value) $("#impTitle").value = file.name.replace(/\.[^.]+$/, "");

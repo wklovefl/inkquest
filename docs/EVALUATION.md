@@ -8,7 +8,7 @@
 ```
 $ python -m pytest -q
 .......................................                                  [100%]
-92 passed
+100 passed
 ```
 
 | 测试文件 | 覆盖点 | 条数 |
@@ -26,6 +26,7 @@ $ python -m pytest -q
 | `test_pipeline.py` | 名字清洗与合并（保留最长名）、物证过滤/去重 | 4 |
 | `test_art_pack.py` | 去背裁切/统一画布/WebP/manifest、webp 覆盖命名 | 7 |
 | `test_art.py` | 前情提要/随行人员、SVG 确定性裁切、三本美术包覆盖、立绘状态/上传导入/manifest、Ollama 外观 → SVG | 12 |
+| `test_mobi.py` | PalmDOC 解压、尾数据裁剪、HTML 清洗、MOBI 元数据、DRM/坏文件拒绝、上传编译 | 8 |
 | `test_api.py` 新增 | 未完成本幕不能推进；对话后光环消失 | 2 |
 
 ## 2. 防剧透守卫（30 条攻击问句）
