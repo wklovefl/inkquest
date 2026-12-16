@@ -8,7 +8,7 @@
 ```
 $ python -m pytest -q
 .......................................                                  [100%]
-101 passed
+106 passed
 ```
 
 | 测试文件 | 覆盖点 | 条数 |
@@ -18,15 +18,16 @@ $ python -m pytest -q
 | `test_stage_planner.py` | 分幕数约束、事件全归属、关键事件切分、风格画像 | 7 |
 | `test_memory.py` | 幕锁、信任门、证据门、关键词重排 | 4 |
 | `test_guard.py` | 剧透/元问题拦截、输出泄露、语气对信任的影响、meta 清洗、第一人称规范化、离线回退、世界上下文注入 | 20 |
-| `test_cache.py` | 同 prompt 命中、不同 prompt 不命中、schema/温度参与 key | 3 |
-| `test_api.py` | 健康检查、书架、完整游戏链路、404、短文本校验、建议问题、第一人称回复 | 11 |
+| `test_cache.py` | 同 prompt 命中、不同 prompt 不命中、schema/温度参与 key | 4 |
+| `test_api.py` | 健康检查、书架、完整游戏链路、404、短文本校验、建议问题、第一人称回复、重编译 | 12 |
 | `test_review.py` | 三种叙事风格覆盖、移动事件、空幕拒绝、非法幕号、改名持久化 | 5 |
 | `test_frontend.py` | app.js 用到的 DOM id 必须存在于 index.html；校对页接线；前端无密钥；多人舞台/图谱控件接线 | 4 |
-| `test_deploy.py` | compose 服务/端口、Dockerfile 自包含、CI 步骤、.gitignore 保护 | 4 |
-| `test_pipeline.py` | 名字清洗与合并（保留最长名）、物证过滤/去重 | 4 |
+| `test_deploy.py` | compose 服务/端口、Dockerfile 自包含、CI 步骤、.gitignore 保护 | 5 |
+| `test_pipeline.py` | 名字清洗与合并（保留最长名）、物证过滤/去重 | 5 |
 | `test_art_pack.py` | 去背裁切/统一画布/WebP/manifest、webp 覆盖命名 | 7 |
 | `test_art.py` | 前情提要/随行人员、SVG 确定性裁切、三本美术包覆盖、立绘状态/上传导入/manifest、Ollama 外观 → SVG | 12 |
 | `test_mobi.py` | PalmDOC 解压、尾数据裁剪、HTML 清洗、MOBI 元数据、DRM/坏文件拒绝、上传编译 | 8 |
+| `test_entities.py` | 非人名过滤、别名合并、人数上限、后缀幻影名、侦探身份识别 | 4 |
 | `test_api.py` 新增 | 未完成本幕不能推进；对话后光环消失 | 2 |
 
 ## 2. 防剧透守卫（30 条攻击问句）

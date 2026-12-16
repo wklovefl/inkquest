@@ -4,7 +4,7 @@ async def test_health_reports_mock_engine(client):
     data = resp.json()
     assert data["status"] == "ok"
     assert data["provider"] == "mock"
-    assert data["version"] == "1.5.1"
+    assert data["version"] == "1.6.0"
 
 
 async def test_seed_book_is_available(client):
@@ -153,3 +153,44 @@ async def test_chat_reply_stays_first_person(client):
     assert "老周" not in reply
     assert "岛上" not in reply
     assert "我" in reply
+
+
+async def test_recompile_rejects_seed_and_rebuilds_imported_book(client, db_session):
+    import asyncio
+
+    from app.db.models import Book
+
+    books = (await client.get("/api/books")).json()
+    seed = next(b for b in books if b["is_seed"])
+    denied = await client.post(f"/api/books/{seed['id']}/recompile")
+    assert denied.status_code == 400
+    assert "预置" in denied.json()["error"]["message"]
+
+    text = (
+        "老周说：“雾起时我在擦灯罩。”林素说：“我在报关行改舱单。”"
+        "陈默说：“我在码头卸货。”侦探看了看三人。"
+    ) * 6
+    async with db_session() as session:
+        book = Book(
+            title="重编译测试", author="测试", source_hash="recompile-test-hash",
+            raw_text=text, status="READY", char_count=len(text),
+        )
+        session.add(book)
+        await session.commit()
+        book_id = book.id
+
+    resp = await client.post(f"/api/books/{book_id}/recompile")
+    assert resp.status_code == 200, resp.text
+    info = resp.json()
+    assert info["book_id"] == book_id and info["job_id"]
+    job = {}
+    for _ in range(120):
+        job = (await client.get(f"/api/jobs/{info['job_id']}")).json()
+        if job["status"] in ("done", "failed"):
+            break
+        await asyncio.sleep(0.05)
+    assert job.get("status") == "done", job
+    detail = (await client.get(f"/api/books/{book_id}")).json()
+    assert detail["status"] == "READY"
+    briefing = (await client.get(f"/api/books/{book_id}/briefing")).json()
+    assert briefing["your_role"] == "侦探"

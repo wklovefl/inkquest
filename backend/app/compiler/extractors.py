@@ -42,7 +42,9 @@ async def _call_json(
 
 
 async def extract_characters(client: LLMClient, chunk: str, known: list[str]) -> list[CharacterCard]:
-    data = await _call_json(client, prompts.character_prompt(chunk), prompts.CHAR_SYSTEM, prompts.CHARACTER_SCHEMA)
+    data = await _call_json(
+        client, prompts.character_prompt(chunk, known), prompts.CHAR_SYSTEM, prompts.CHARACTER_SCHEMA
+    )
     out: list[CharacterCard] = []
     for item in data.get("characters", []) or []:
         try:

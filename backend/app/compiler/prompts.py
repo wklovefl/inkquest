@@ -75,6 +75,8 @@ BEAT_SCHEMA = {
 
 CHAR_SYSTEM = (
     "你是推理小说的结构化分析器。只输出 JSON，不解释。"
+    "只抽取有姓名的真实出场人物；禁止把代词、普通词语、句子片段、职业称谓、物品、地点、组织当成人名。"
+    "同一人物请使用全书最完整的姓名，把简称/昵称/头衔写法放进 aliases。"
     "人名必须来自原文，禁止编造；不确定的字段留空字符串。"
 )
 
@@ -89,12 +91,21 @@ BEAT_SYSTEM = (
 )
 
 
-def character_prompt(chunk: str) -> str:
+def character_prompt(chunk: str, known: list[str] | None = None) -> str:
+    known_line = ""
+    if known:
+        known_line = (
+            "已知人物（若本段再次出现同一人，请复用这里的名字，其他叫法放 aliases）："
+            + "、".join(known[:30])
+            + "\n"
+        )
     return (
-        "从下面文本中抽取人物卡。要求：\n"
-        "1. name 必须是原文出现的人名；别名放 aliases。\n"
-        "2. role 用 10 字内概括身份；persona 30~80 字概括性格与立场。\n"
-        "3. speech_style 用 10 字内描述说话方式。\n"
+        "从下面文本中抽取**有姓名的真实人物**。要求：\n"
+        "1. name 必须是原文出现的人名；禁止抽取“怎么/就是/其他/没人/医生/律师/述录音机”这类普通词、职业称谓、物品或半句话。\n"
+        "2. 同一人有多种叫法时，name 用最完整的正式名字，其他写法放 aliases（如“谢泼德医生”）。\n"
+        "3. role 用 10 字内概括身份；persona 30~80 字概括性格与立场。\n"
+        "4. speech_style 用 10 字内描述说话方式。\n"
+        f"{known_line}"
         f"schema: {CHARACTER_SCHEMA}\n"
         f"文本：<<<{chunk}>>>"
     )

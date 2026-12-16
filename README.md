@@ -45,7 +45,7 @@
 | **第一人称、不串戏** | NPC 回复走 JSON Schema `{"reply": "..."}`；记忆/模板统一转第一人称；小模型泄漏思考过程会被清洗并回退 | 角色说“我”，不会说“老周避开了你的视线”；也不会把设定念给你听 |
 | **问题建议与剧情相关** | 按当前书 / 当前幕 / 角色身份 / 人物关系 / 已获物证动态生成；问“谁最可疑”只能点名人物名单里的人 | 不会在《雾港》里问“午夜钟声”“岛上” |
 | **美术可选，不绑定生成模型** | 三本预置书内置水彩版画立绘/场景；想要自定义可跳**通义万相**生成后导入；不想用外部图可让 **Ollama 写外貌设定 → 内置 SVG 渲染** | 没显卡也能用；有显卡也能接自己的 AI 图，统一转成 900×1200 / 1600×900 WebP |
-| **可量化、可回归** | 101 条 pytest、Ruff、离线防剧透评测、抽取评测、模型 bake-off、环境自检 `doctor.py` | 每次改动都能验证没把防剧透或导入弄坏 |
+| **可量化、可回归** | 106 条 pytest、Ruff、离线防剧透评测、抽取评测、模型 bake-off、环境自检 `doctor.py` | 每次改动都能验证没把防剧透或导入弄坏 |
 | **部署灵活** | SQLite 默认，Postgres 可选；提供 Docker Compose；`LLM_PROFILE=api` 可接任意 OpenAI 兼容服务 | 本机 / 容器 / 答辩现场都能快速搬过去 |
 
 ## 3. 界面一眼看懂
@@ -303,6 +303,8 @@ Invoke-WebRequest http://127.0.0.1:8000/api/health | Select-Object -ExpandProper
 3. 解析成功后自动进入编译，进度日志会显示在下方；完成后书架出现新书。
 4. 限制：仅支持**无 DRM 加密**的 `.mobi`（PalmDOC 压缩）；DRM 加密、HUFF/CDIC 压缩文件会直接返回错误提示；暂不支持 `.azw3` / `.kfx`。
 
+**人物识别与前情提要**：编译结束会做一次确定性清洗（`app/compiler/entities.py`）：过滤“怎么/就是/医生/律师/述录音机”等非人名，合并同一人的不同写法（如“谢泼德医生”并入“詹姆斯·谢泼德”），最多保留 16 位主要人物；如果故事中有职业为“侦探/探长/警探/调查员”的角色（例如波洛），前情提要会把你识别为该侦探并从嫌疑人中移出；否则仍显示为“调查者”。已有导入书可在书架点 **重编译** 用最新规则重算，无需重新上传。
+
 **效果更好的建议**：单章 ≤ 6000 字、含明确人物名与事件；长篇小说按章节拆成多次导入。支持 TXT / MD / MOBI；暂不支持 PDF / EPUB / Word。
 
 ## 8. 立绘与场景（可选美术）
@@ -385,7 +387,7 @@ docker compose --profile models up model-pull
 在项目根目录执行（Windows 用 `.\.venv\Scripts\python.exe`，macOS/Linux 用 `.venv/bin/python`）：
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -q                 # 101 条
+.\.venv\Scripts\python.exe -m pytest -q                 # 106 条
 .\.venv\Scripts\python.exe -m ruff check backend/app backend/tests
 .\.venv\Scripts\python.exe scripts\doctor.py            # 环境自检
 .\.venv\Scripts\python.exe tools\eval_spoiler.py --mode offline
@@ -395,7 +397,7 @@ docker compose --profile models up model-pull
 
 | 指标 | 方法 | 现状 |
 |---|---|---|
-| 自动化测试 | `pytest -q` | **101 passed**（配置/切片/分幕/记忆/守卫/缓存/API/校对/美术/MOBI/前端/部署） |
+| 自动化测试 | `pytest -q` | **106 passed**（配置/切片/分幕/记忆/守卫/缓存/API/校对/美术/MOBI/前端/部署） |
 | 剧透拦截率 | 30 条攻击问句（元问题 10 / 剧透 20 / 正常 11） | **100% / 100% / 0% 误伤** |
 | 幕隔离 | 单测：第 1 幕取不到第 3 幕记忆 | 通过 |
 | 缓存 | 相同 prompt 二次调用 | 命中（1 次真实调用，`test_cache.py`） |
@@ -412,6 +414,7 @@ docker compose --profile models up model-pull
 - 上传 TXT/MD/MOBI 编译（MOBI 自动提取标题/作者/正文）：章节切分 → 段落感知切片 → JSON Schema 抽取角色/物证/事件 → 合并去重 → 确定性分幕（3~6 幕）→ 落库。
 - 后台编译任务 + 进度/日志 + 编译缓存（重复文本秒回）；`mock` 档位用规则引擎，Ollama 档位用本地模型。
 - 分幕校对页：用下拉框改事件归属、修改幕名，保存后记忆/物证分幕自动重算。
+- 人物清洗与合并：过滤非人名、合并别名/头衔写法、最多 16 位角色；自动识别“侦探”作为玩家身份；可对导入书「重编译」。
 
 **审讯玩法**
 
@@ -439,7 +442,7 @@ docker compose --profile models up model-pull
 
 - SQLite 默认 / PostgreSQL 可选；Docker Compose（api + postgres + ollama）；可接 OpenAI 兼容 API。
 - 显存管理：`keep_alive=0`、`/api/admin/llm/unload`、`scripts/game_mode.ps1`。
-- 101 条 pytest、Ruff、离线防剧透评测、抽取评测、bake-off、`scripts/doctor.py`、CI（ruff + pytest + docker build）。
+- 106 条 pytest、Ruff、离线防剧透评测、抽取评测、bake-off、`scripts/doctor.py`、CI（ruff + pytest + docker build）。
 
 ## 13. 还需要改善的地方（如实说明）
 
@@ -463,6 +466,7 @@ docker compose --profile models up model-pull
 - [x] v1.4.1 / v1.4.2：第一人称 NPC 回复、JSON 回复协议与 meta 清洗、世界上下文注入、动态建议问题
 - [x] v1.5.0：无 DRM MOBI 电子书导入（PalmDOC/EXTH 元数据/HTML 清洗）+ 前端上传
 - [x] v1.5.1：多人舞台拖拽/缩放/搜索、关系图谱智能聚焦与高亮
+- [x] v1.6.0：人物抽取清洗/别名合并/上限、侦探身份识别、前情提要补全、导入书重编译
 - [ ] 向量检索（bge-small-zh）+ BM25 混合召回与重排
 - [ ] 对话流式输出（WebSocket/SSE）
 - [ ] 登录 / 多用户 / 任务队列（生产化）

@@ -158,7 +158,7 @@ async def health(db: AsyncSession = Depends(get_db)) -> dict:
         "keep_alive": spec.keep_alive,
         "cache": settings.cache_enabled,
         "books": books,
-        "version": "1.5.1",
+        "version": "1.6.0",
     }
 
 
@@ -322,6 +322,29 @@ async def upload_book(
     if info["job_id"]:
         background.add_task(_run_compile, info["book_id"], info["job_id"], profile or None)
     return info
+
+
+@router.post("/api/books/{book_id}/recompile")
+async def recompile_book(
+    book_id: int, background: BackgroundTasks, db: AsyncSession = Depends(get_db)
+) -> dict:
+    """Re-run extraction on an imported book with the latest prompts/cleanup rules."""
+    book = await db.get(Book, book_id)
+    if book is None:
+        raise NotFoundError("书籍不存在")
+    if book.is_seed:
+        raise AppError("预置世界使用手工校订数据，不支持重新编译")
+    if book.status == "COMPILING":
+        raise AppError("这本书正在编译中，请稍候")
+    if not (book.raw_text or "").strip():
+        raise AppError("这本书没有可重新编译的原文")
+    book.status = "COMPILING"
+    job = CompileJob(book_id=book.id, status="pending", progress=0, step="重新编译排队中", log=[])
+    db.add(job)
+    await db.commit()
+    await db.refresh(job)
+    background.add_task(_run_compile, book.id, job.id, None)
+    return {"book_id": book.id, "job_id": job.id, "title": book.title}
 
 
 @router.get("/api/books/{book_id}/briefing")

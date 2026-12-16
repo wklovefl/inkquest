@@ -67,6 +67,7 @@ async function loadBooks() {
           <button class="primary" data-play="${b.id}" ${b.status !== "READY" ? "disabled" : ""}>进入</button>
           <button class="ghost" data-review="${b.id}" ${b.status !== "READY" ? "disabled" : ""}>校对</button>
           <button class="ghost" data-art="${b.id}" ${b.status !== "READY" ? "disabled" : ""}>导入立绘</button>
+          ${b.is_seed ? "" : `<button class="ghost" data-recompile="${b.id}">重编译</button>`}
           <button class="ghost" data-del="${b.id}">删除</button>
         </div>
       </div>
@@ -77,6 +78,24 @@ async function loadBooks() {
     btn.addEventListener("click", () => openReview(+btn.dataset.review)));
   grid.querySelectorAll("[data-art]").forEach((btn) =>
     btn.addEventListener("click", () => openArtModal(+btn.dataset.art)));
+  grid.querySelectorAll("[data-recompile]").forEach((btn) => btn.addEventListener("click", async () => {
+    if (!confirm("用当前模型和最新人物清洗规则重新编译这本书？")) return;
+    const id = btn.dataset.recompile;
+    btn.disabled = true;
+    btn.textContent = "重编译…";
+    try {
+      const info = await api(`/api/books/${id}/recompile`, { method: "POST" });
+      setJobUI({ step: "重新编译排队中", progress: 0, log: [] });
+      const job = await pollJob(info.job_id);
+      toast(job.status === "done" ? "重新编译完成" : `重新编译失败：${job.message || ""}`);
+      await loadBooks();
+    } catch (err) {
+      toast(String(err.message || err));
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "重编译";
+    }
+  }));
   grid.querySelectorAll("[data-del]").forEach((btn) => btn.addEventListener("click", async () => {
     if (!confirm("删除这本书及其编译结果？")) return;
     await api(`/api/books/${btn.dataset.del}`, { method: "DELETE" });

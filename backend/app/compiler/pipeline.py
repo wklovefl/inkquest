@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.compiler import heuristics
 from app.compiler.chunker import chunk_text, split_chapters
+from app.compiler.entities import clean_characters, clean_name_text, detect_player_identity
 from app.compiler.extractors import extract_beats, extract_characters, extract_clues
 from app.compiler.stage_planner import assign_clue_acts, detect_profile, plan_acts
 from app.core.config import settings
@@ -151,12 +152,38 @@ def _fill_scenes(acts: list, beats: list[Beat], profile: str) -> None:
                 act.time_of_day = "night"
 
 
-def _build_briefing(book: Book, chapters: list, chars: list[CharacterCard], beats: list[Beat], acts: list) -> Briefing:
+def _intro_excerpt(text: str, limit: int = 160) -> str:
+    lines = [line.strip() for line in (text or "").splitlines() if line.strip()]
+    if len(lines) > 1 and len(lines[0]) <= 20:
+        lines = lines[1:]  # drop chapter subtitle such as "谢泼德医生的早餐"
+    body = "\n".join(lines).strip()
+    if len(body) <= limit:
+        return body
+    cut = body[:limit]
+    end = max(cut.rfind("。"), cut.rfind("！"), cut.rfind("？"))
+    return (cut[: end + 1] if end >= 20 else cut).strip()
+
+
+def _build_briefing(
+    book: Book,
+    chapters: list,
+    chars: list[CharacterCard],
+    beats: list[Beat],
+    acts: list,
+    *,
+    player_role: str = "调查者",
+    you_are: str = "",
+) -> Briefing:
     key_beat = next((b for b in beats if b.is_key), beats[0] if beats else None)
     incident = key_beat.what if key_beat else "这里发生了一起可疑事件。"
+    time = (key_beat.when_hint if key_beat else "") or "案发当夜"
+    place = (key_beat.where if key_beat else "") or "案发现场"
     return Briefing(
-        you_are=f"你是受邀来到「{book.title}」的访客，也是这场调查的记录者。",
-        background=book.summary or (chapters[0][1][:120] if chapters else ""),
+        time=time,
+        place=place,
+        you_are=you_are or f"你是受邀来到「{book.title}」的访客，也是这场调查的记录者。",
+        your_role=player_role,
+        background=_intro_excerpt(chapters[0][1] if chapters else ""),
         incident=incident,
         suspects=[c.name for c in chars],
         objective=acts[-1].goal if acts else "查明真相。",
@@ -230,6 +257,22 @@ class BookCompiler:
             pct = 8 + int(52 * done / total)
             await tick(pct, "抽取角色 / 线索 / 事件", f"片段 {done}/{total} · 角色 {len(chars)} · 线索 {len(clues)}")
 
+        chars, alias_map = clean_characters(chars, text)
+        for beat in beats:
+            mapped: list[str] = []
+            for who in beat.who or []:
+                canonical = alias_map.get(who) or alias_map.get(clean_name_text(who))
+                if canonical and canonical not in mapped:
+                    mapped.append(canonical)
+            beat.who = mapped[:4]
+
+        player_role, you_are, detective_name = detect_player_identity(book.title, chars, text)
+        if detective_name and len(chars) > 1:
+            # 玩家扮演故事里的侦探（如波洛），不再把侦探本人放进嫌疑人名单
+            chars = [c for c in chars if c.name != detective_name]
+            for beat in beats:
+                beat.who = [w for w in beat.who if w != detective_name]
+
         if not chars:
             chars = [CharacterCard(name="叙述者", role="讲述者", persona="只能客观描述你看到的事。", speech_style="平静")]
         if not beats:
@@ -243,7 +286,9 @@ class BookCompiler:
         assign_clue_acts(clues, beats)
         _seed_secrets(chars, beats, clues)
         _fill_scenes(acts, beats, chosen_profile)
-        briefing = _build_briefing(book, chapters, chars, beats, acts)
+        briefing = _build_briefing(
+            book, chapters, chars, beats, acts, player_role=player_role, you_are=you_are
+        )
 
         relations = [
             RelationCard(src=a.name, dst=b.name, rel_type="同处一室", note="共同经历当前事件")
