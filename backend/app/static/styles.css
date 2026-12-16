@@ -212,6 +212,9 @@ main { max-width: 1400px; margin: 0 auto; padding: 24px 28px 60px; }
 
 .right { overflow: hidden; }
 #graph { width: 100%; height: 210px; background: #120f0c; border: 1px solid var(--line); border-radius: 10px; }
+.graph-note { margin: 6px 0 0; line-height: 1.5; min-height: 16px; }
+.panel-title .ghost.tiny { padding: 2px 8px; font-size: 11px; letter-spacing: 0; text-transform: none; }
+.char-filter { margin: 0 0 8px; padding: 7px 10px; font-size: 12px; }
 .trace {
   flex: 1; overflow-y: auto; margin-top: 12px; border: 1px solid #26301f; border-radius: 10px;
   background: #0b100a; padding: 10px; font-family: Consolas, "Courier New", monospace; font-size: 11px;
@@ -359,12 +362,16 @@ main { max-width: 1400px; margin: 0 auto; padding: 24px 28px 60px; }
 /* ---------------- stage ---------------- */
 .game-grid { grid-template-columns: 292px minmax(0, 1fr) 320px; }
 .panel.center { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
-.stage { position: relative; flex: 1; min-height: 340px; overflow: hidden; background: #0d0a08; transition: opacity .35s; }
+.stage { position: relative; flex: 1; min-height: 340px; overflow: hidden; background: #0d0a08; transition: opacity .35s; touch-action: pan-y; }
+.stage.many { cursor: grab; }
+.stage.many.dragging { cursor: grabbing; }
 .stage.scene-swap { opacity: .2; }
-.stage-bg { position: absolute; inset: 0; background-size: cover; background-position: center; filter: brightness(.9) saturate(.96) sepia(.1); transition: opacity .5s ease; }
+.stage-bg { position: absolute; inset: 0; background-size: cover; background-position: center; filter: brightness(.9) saturate(.96) sepia(.1); transition: opacity .5s ease, transform .18s ease; transform-origin: center; }
+.stage.dragging .stage-bg { transition: none; }
 .stage::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(40,24,12,.16), rgba(10,8,6,.34)); mix-blend-mode: multiply; }
-.stage-people { position: absolute; inset: 0; z-index: 2; }
-.figure { position: absolute; bottom: 0; width: 26%; max-width: 250px; padding: 0; border: none; background: none; cursor: pointer; transform: translateX(-50%) scale(var(--s, 1)); transform-origin: bottom center; transition: transform .35s ease, opacity .35s ease, filter .35s ease; }
+.stage-people { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 2; transform-origin: 0 0; transition: transform .22s ease; will-change: transform; }
+.stage.dragging .stage-people { transition: none; }
+.figure { position: absolute; bottom: var(--dy, 0px); width: 26%; max-width: 250px; padding: 0; border: none; background: none; cursor: pointer; transform: translateX(-50%) scale(var(--s, 1)); transform-origin: bottom center; transition: transform .35s ease, opacity .35s ease, filter .35s ease; }
 .figure img {
   width: 100%; display: block;
   filter: saturate(.94) contrast(1.02);
@@ -377,6 +384,12 @@ main { max-width: 1400px; margin: 0 auto; padding: 24px 28px 60px; }
   filter: blur(6px); pointer-events: none; z-index: 0;
 }
 .figure .figure-name { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; color: #f2e5c8; font-family: "Songti SC", serif; font-size: 14px; text-shadow: 0 2px 8px #000; }
+.stage-people.dense .figure .figure-name { font-size: 11px; bottom: 4px; }
+.stage-tools {
+  position: absolute; right: 12px; top: 46px; z-index: 4; display: flex; align-items: center; gap: 6px;
+  padding: 4px 8px; border: 1px solid var(--line); border-radius: 999px; background: rgba(8, 6, 5, .74);
+}
+.stage-zoom { min-width: 34px; text-align: center; font-size: 11px; color: var(--gold-2); }
 .figure .halo { position: absolute; left: 50%; top: 2%; width: 62%; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; border: 2px solid rgba(232, 207, 149, .9); box-shadow: 0 0 26px rgba(232, 207, 149, .7), inset 0 0 34px rgba(232, 207, 149, .28); animation: halo 2.2s ease-in-out infinite; pointer-events: none; }
 @keyframes halo { 0%, 100% { opacity: .55; transform: translateX(-50%) scale(.93); } 50% { opacity: 1; transform: translateX(-50%) scale(1.05); } }
 .stage-people.has-focus .figure:not(.focused) { opacity: .42; filter: brightness(.65) blur(.6px); transform: translateX(-50%) scale(.86); }

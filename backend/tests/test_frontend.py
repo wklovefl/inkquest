@@ -31,3 +31,15 @@ def test_no_inline_secrets_in_frontend():
         text = _read(name).lower()
         assert "api_key" not in text
         assert "sk-" not in text
+
+
+def test_dense_stage_and_graph_controls_are_wired():
+    html = _read("index.html")
+    js = _read("app.js")
+    for dom_id in (
+        "charFilter", "stageTools", "stageZoom", "btnStageZoomIn",
+        "btnStageZoomOut", "btnStageReset", "btnGraphScope", "graphNote",
+    ):
+        assert f'id="{dom_id}"' in html, dom_id
+    for token in ("stageMetrics", "focusStageOn", "zoomStageAt", "pointerdown", "graphShowAll"):
+        assert token in js, token

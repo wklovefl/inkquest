@@ -135,6 +135,7 @@
       <div class="game-grid">
         <aside class="panel left">
           <h3 class="panel-title">在场人物</h3>
+          <input id="charFilter" class="char-filter" placeholder="搜索人物姓名或身份…" />
           <div id="charList" class="char-list"></div>
 
           <h3 class="panel-title">证据袋 <span class="muted" id="evCount">0</span></h3>
@@ -156,6 +157,12 @@
               <span id="sceneTime"></span>
             </div>
             <div class="stage-hint" id="stageHint">点击带有光环的角色开始对话</div>
+            <div class="stage-tools hidden" id="stageTools">
+              <button class="ghost tiny" id="btnStageZoomOut" title="缩小场景">−</button>
+              <span class="stage-zoom" id="stageZoom">100%</span>
+              <button class="ghost tiny" id="btnStageZoomIn" title="放大场景">+</button>
+              <button class="ghost tiny" id="btnStageReset" title="重置场景视图">↺</button>
+            </div>
           </div>
 
           <div class="chat-dock" id="chatDock">
@@ -181,8 +188,11 @@
         </section>
 
         <aside class="panel right">
-          <h3 class="panel-title">上帝视角 · 关系图谱</h3>
+          <h3 class="panel-title">上帝视角 · 关系图谱
+            <button class="ghost tiny" id="btnGraphScope" title="切换聚焦 / 全部">显示全部</button>
+          </h3>
           <svg id="graph" viewBox="0 0 300 200" preserveAspectRatio="xMidYMid meet"></svg>
+          <div class="graph-note muted small" id="graphNote"></div>
 
           <h3 class="panel-title">Agent 决策日志</h3>
           <div class="trace" id="traceBox"></div>

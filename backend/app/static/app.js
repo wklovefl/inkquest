@@ -1,5 +1,10 @@
 const $ = (sel) => document.querySelector(sel);
-const S = { books: [], health: null, session: null, character: null, review: null, briefing: null, bookId: null, busy: false, poll: null, artBook: null, artInfo: null };
+const S = {
+  books: [], health: null, session: null, character: null, review: null, briefing: null,
+  bookId: null, busy: false, poll: null, artBook: null, artInfo: null,
+  stageView: { scale: 1, tx: 0, ty: 0, worldW: 0, vw: 0, vh: 0, actKey: "" },
+  graphShowAll: false, charFilter: "",
+};
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -204,6 +209,11 @@ async function enterGame() {
     const state = await api("/api/sessions", { method: "POST", body: JSON.stringify({ book_id: S.bookId }) });
     S.session = state;
     S.character = null;
+    S.charFilter = "";
+    S.graphShowAll = false;
+    S.stageView = { scale: 1, tx: 0, ty: 0, worldW: 0, vw: 0, vh: 0, actKey: "" };
+    const filter = $("#charFilter");
+    if (filter) filter.value = "";
     $("#messages").innerHTML = "";
     $("#traceBox").innerHTML = "";
     show("Game");
@@ -256,7 +266,14 @@ function toggleDock(open) {
 
 function renderChars() {
   const st = S.session;
-  $("#charList").innerHTML = st.characters.map((c) => `
+  const q = (S.charFilter || "").trim().toLowerCase();
+  const people = (st.characters || []).filter((c) =>
+    !q || (c.name || "").toLowerCase().includes(q) || (c.role || "").toLowerCase().includes(q));
+  if (!people.length) {
+    $("#charList").innerHTML = `<div class="muted small">没有匹配「${esc(S.charFilter)}」的人物</div>`;
+    return;
+  }
+  $("#charList").innerHTML = people.map((c) => `
     <div class="char" data-char="${esc(c.name)}">
       <div class="char-top">
         <img class="avatar-img" src="${esc(c.portrait_url || "")}?view=head" alt="${esc(c.name)}" loading="lazy" />
@@ -315,26 +332,141 @@ function selectCharacter(name) {
   $("#mTrust").textContent = c.trust ?? 0;
   $("#mPanic").textContent = c.panic ?? 0;
   renderSuggestions();
+  const card = document.querySelector(`[data-char="${CSS.escape(name)}"]`);
+  if (card) card.scrollIntoView({ block: "nearest" });
+  if (st) renderGraph(st);
+  focusStageOn(name);
+}
+
+function stageMetrics(stage, count) {
+  const vw = Math.max(320, stage.clientWidth || 720);
+  const vh = Math.max(260, stage.clientHeight || 380);
+  if (count <= 5) {
+    const figW = Math.round(Math.max(140, Math.min(230, vw * 0.26)));
+    return { vw, vh, dense: false, figW, worldW: vw, pad: 0, gap: 0 };
+  }
+  const figW = count > 24 ? 118 : count > 12 ? 130 : 148;
+  const gap = Math.round(figW * 0.68);
+  const pad = Math.round(figW * 0.7);
+  const worldW = Math.max(vw, pad * 2 + figW + gap * Math.max(0, count - 1));
+  return { vw, vh, dense: true, figW, worldW, pad, gap };
+}
+
+function clampStageView() {
+  const v = S.stageView;
+  if (!v || !v.worldW) return;
+  const scaledW = v.worldW * v.scale;
+  const margin = 48;
+  if (scaledW <= v.vw + 1) v.tx = (v.vw - scaledW) / 2;
+  else v.tx = Math.min(margin, Math.max(v.vw - scaledW - margin, v.tx));
+  const scaledH = v.vh * v.scale;
+  if (scaledH <= v.vh + 1) v.ty = 0;
+  else v.ty = Math.min(0, Math.max(v.vh - scaledH, v.ty));
+}
+
+function applyStageTransform() {
+  const v = S.stageView;
+  if (!v) return;
+  const wrap = $("#stagePeople");
+  const bg = $("#stageBg");
+  if (wrap) wrap.style.transform = `translate(${v.tx}px, ${v.ty}px) scale(${v.scale})`;
+  if (bg) {
+    const maxShift = Math.max(0, v.vw * 0.045);
+    const bx = Math.max(-maxShift, Math.min(maxShift, v.tx * 0.035));
+    const by = Math.max(-maxShift, Math.min(maxShift, v.ty * 0.035));
+    bg.style.transform = `translate(${bx}px, ${by}px) scale(1.1)`;
+  }
+  const label = $("#stageZoom");
+  if (label) label.textContent = `${Math.round(v.scale * 100)}%`;
+}
+
+function resetStageView() {
+  const v = S.stageView;
+  if (!v) return;
+  v.scale = 1;
+  v.tx = 0;
+  v.ty = 0;
+  clampStageView();
+  applyStageTransform();
+}
+
+function focusStageOn(name) {
+  const v = S.stageView;
+  const st = S.session;
+  if (!v || !st || !v.worldW || v.worldW <= v.vw + 4) return;
+  const el = [...document.querySelectorAll("[data-fig]")].find((n) => n.dataset.fig === name);
+  if (!el) return;
+  const center = el.offsetLeft + el.offsetWidth / 2;
+  v.scale = Math.max(v.scale, 1);
+  v.tx = v.vw / 2 - center * v.scale;
+  v.ty = 0;
+  clampStageView();
+  applyStageTransform();
+}
+
+function zoomStageAt(factor, px, py) {
+  const v = S.stageView;
+  if (!v || v.worldW <= v.vw + 4) return;
+  const newScale = Math.max(0.8, Math.min(2.4, v.scale * factor));
+  const wx = (px - v.tx) / v.scale;
+  const wy = (py - v.ty) / v.scale;
+  v.scale = newScale;
+  v.tx = px - wx * newScale;
+  v.ty = py - wy * newScale;
+  clampStageView();
+  applyStageTransform();
 }
 
 function renderStage() {
   const st = S.session;
   if (!st) return;
   const wrap = $("#stagePeople");
+  const stage = $("#stage");
+  if (!wrap || !stage) return;
   const people = st.characters || [];
+  const m = stageMetrics(stage, people.length);
+  const v = S.stageView;
+  const actKey = `${st.session_id}:${st.act_idx}`;
+  if (v.actKey !== actKey) {
+    v.actKey = actKey;
+    v.scale = 1;
+    v.tx = 0;
+    v.ty = 0;
+  }
+  v.vw = m.vw;
+  v.vh = m.vh;
+  v.worldW = m.worldW;
   wrap.classList.toggle("has-focus", !!S.character);
+  wrap.classList.toggle("dense", m.dense);
+  wrap.style.width = `${m.worldW}px`;
   wrap.innerHTML = people.map((c, i) => {
-    const x = ((i + 1) / (people.length + 1)) * 100;
-    const scale = 0.9 + (i % 3) * 0.05;
+    let style;
+    if (!m.dense) {
+      const x = ((i + 1) / (people.length + 1)) * 100;
+      style = `left:${x}%;width:${m.figW}px;--dy:0px;--s:${0.9 + (i % 3) * 0.05}`;
+    } else {
+      const x = Math.round(m.pad + m.figW / 2 + m.gap * i);
+      style = `left:${x}px;width:${m.figW}px;--dy:${i % 2 ? 16 : 0}px;--s:${0.92 + (i % 3) * 0.04}`;
+    }
     const focused = c.name === S.character ? " focused" : "";
-    return `<button class="figure${focused}" data-fig="${esc(c.name)}" style="left:${x}%;--s:${scale}">
+    return `<button class="figure${focused}" data-fig="${esc(c.name)}" style="${style}" title="${esc(c.role || c.name)}">
       <img src="${esc(c.portrait_url)}?view=figure" alt="${esc(c.name)}" loading="lazy" />
       ${c.has_new ? '<span class="halo"></span>' : ""}
       <span class="figure-name">${esc(c.name)}</span>
     </button>`;
   }).join("");
   wrap.querySelectorAll("[data-fig]").forEach((el) =>
-    el.addEventListener("click", () => selectCharacter(el.dataset.fig)));
+    el.addEventListener("click", () => {
+      if (S.stageView?.suppressClick) return;
+      selectCharacter(el.dataset.fig);
+    }));
+  const many = m.dense && m.worldW > m.vw + 4;
+  stage.classList.toggle("many", many);
+  $("#stageTools")?.classList.toggle("hidden", !many);
+  const hint = $("#stageHint");
+  if (hint) hint.textContent = many ? "拖拽场景 · 滚轮缩放 · 点击角色对话" : "点击带有光环的角色开始对话";
+  clampStageView();
+  applyStageTransform();
 }
 
 function renderActProgress() {
@@ -358,8 +490,9 @@ async function refreshState() {
 
 function blurCharacter() {
   S.character = null;
-  renderStage();
   toggleDock(false);
+  renderStage();
+  if (S.session) renderGraph(S.session);
 }
 
 function renderSuggestions() {
@@ -401,41 +534,129 @@ function pushTrace(trace = [], blocked = false) {
 
 function renderGraph(st) {
   const svg = $("#graph");
+  const note = $("#graphNote");
+  const scopeBtn = $("#btnGraphScope");
   const NS = "http://www.w3.org/2000/svg";
   svg.innerHTML = "";
-  const nodes = st.graph_nodes || [];
-  if (!nodes.length) return;
-  const W = 300, H = 200, cx = W / 2, cy = H / 2, R = 62;
-  const pos = {};
-  nodes.forEach((n, i) => {
-    const a = -Math.PI / 2 + (i * 2 * Math.PI) / nodes.length;
-    pos[n.id] = [cx + R * Math.cos(a), cy + R * Math.sin(a)];
+  const allNodes = st.graph_nodes || [];
+  const allEdges = st.graph_edges || [];
+  if (scopeBtn) scopeBtn.textContent = S.graphShowAll ? "智能聚焦" : "显示全部";
+  if (!allNodes.length) {
+    if (note) note.textContent = "本书暂无人物关系数据";
+    return;
+  }
+  const degree = {};
+  allEdges.forEach((e) => {
+    degree[e.source] = (degree[e.source] || 0) + 1;
+    degree[e.target] = (degree[e.target] || 0) + 1;
   });
-  (st.graph_edges || []).forEach((e) => {
+  const rank = [...allNodes].sort((a, b) =>
+    (degree[b.id] || 0) - (degree[a.id] || 0) || (b.trust || 0) - (a.trust || 0));
+
+  let nodes = allNodes;
+  let modeNote = "";
+  const crowded = allNodes.length > 8;
+  if (S.graphShowAll) {
+    nodes = rank.slice(0, 16);
+    modeNote = nodes.length < allNodes.length
+      ? `全部视图：显示前 ${nodes.length}/${allNodes.length} 位人物`
+      : `共 ${allNodes.length} 人 · ${allEdges.length} 条关系`;
+  } else if (crowded) {
+    if (S.character) {
+      const keep = new Set([S.character]);
+      allEdges.forEach((e) => {
+        if (e.source === S.character) keep.add(e.target);
+        if (e.target === S.character) keep.add(e.source);
+      });
+      nodes = allNodes.filter((n) => keep.has(n.id));
+      modeNote = `已聚焦「${S.character}」：${nodes.length}/${allNodes.length} 人`;
+    } else {
+      nodes = rank.slice(0, 12);
+      modeNote = `主要人物 ${nodes.length}/${allNodes.length} · 选中角色查看其关系`;
+    }
+  } else {
+    modeNote = S.character
+      ? `共 ${allNodes.length} 人 · 已高亮「${S.character}」`
+      : `共 ${allNodes.length} 人 · ${allEdges.length} 条关系`;
+  }
+  if (note) note.textContent = modeNote;
+
+  const ids = new Set(nodes.map((n) => n.id));
+  const edges = allEdges.filter((e) => ids.has(e.source) && ids.has(e.target));
+  const n = nodes.length;
+  const W = 300, cx = W / 2, cy = 98;
+  const dense = n > 8;
+  const rx = n <= 1 ? 0 : dense ? 116 : 64;
+  const ry = n <= 1 ? 0 : dense ? 64 : 58;
+  const pos = {};
+  nodes.forEach((node, i) => {
+    const a = -Math.PI / 2 + (i * 2 * Math.PI) / Math.max(1, n);
+    pos[node.id] = n === 1 ? [cx, cy] : [cx + rx * Math.cos(a), cy + ry * Math.sin(a)];
+  });
+  edges.forEach((e) => {
     const a = pos[e.source], b = pos[e.target];
     if (!a || !b) return;
+    const active = S.character && (e.source === S.character || e.target === S.character);
     const line = document.createElementNS(NS, "line");
     line.setAttribute("x1", a[0]); line.setAttribute("y1", a[1]);
     line.setAttribute("x2", b[0]); line.setAttribute("y2", b[1]);
-    line.setAttribute("stroke", "#4a3a27"); line.setAttribute("stroke-width", "1");
-    line.setAttribute("stroke-dasharray", "3 3");
+    line.setAttribute("stroke", active ? "#c9a45c" : "#4a3a27");
+    line.setAttribute("stroke-width", active ? "1.5" : "1");
+    line.setAttribute("opacity", active ? "0.95" : "0.55");
+    if (!active) line.setAttribute("stroke-dasharray", "3 3");
+    const title = document.createElementNS(NS, "title");
+    title.textContent = `${e.source} → ${e.target}${e.label ? "：" + e.label : ""}`;
+    line.appendChild(title);
     svg.appendChild(line);
+    if (edges.length <= 10 && n <= 10) {
+      const label = document.createElementNS(NS, "text");
+      label.setAttribute("x", (a[0] + b[0]) / 2);
+      label.setAttribute("y", (a[1] + b[1]) / 2 - 2);
+      label.setAttribute("text-anchor", "middle");
+      label.setAttribute("fill", active ? "#e8cf95" : "#8a7a60");
+      label.setAttribute("font-size", "7");
+      label.textContent = (e.label || "").slice(0, 5);
+      svg.appendChild(label);
+    }
   });
-  nodes.forEach((n) => {
-    const [x, y] = pos[n.id];
+  const radius = dense ? 9.5 : 12.5;
+  nodes.forEach((node) => {
+    const [x, y] = pos[node.id];
+    const selected = node.id === S.character;
     const g = document.createElementNS(NS, "g");
+    g.setAttribute("class", "graph-node");
+    g.style.cursor = "pointer";
     const circle = document.createElementNS(NS, "circle");
-    circle.setAttribute("cx", x); circle.setAttribute("cy", y); circle.setAttribute("r", "13");
-    circle.setAttribute("fill", "#221a13");
-    circle.setAttribute("stroke", n.id === S.character ? "#e8cf95" : "#6b5427");
-    circle.setAttribute("stroke-width", n.id === S.character ? "2" : "1");
+    circle.setAttribute("cx", x); circle.setAttribute("cy", y);
+    circle.setAttribute("r", radius);
+    circle.setAttribute("fill", selected ? "#3a2c1d" : "#221a13");
+    circle.setAttribute("stroke", selected ? "#e8cf95" : "#6b5427");
+    circle.setAttribute("stroke-width", selected ? "2" : "1");
     g.appendChild(circle);
-    const text = document.createElementNS(NS, "text");
-    text.setAttribute("x", x); text.setAttribute("y", y + 4);
-    text.setAttribute("text-anchor", "middle");
-    text.setAttribute("fill", "#d9c9a8"); text.setAttribute("font-size", "9");
-    text.textContent = n.label.slice(0, 4);
-    g.appendChild(text);
+    const initial = document.createElementNS(NS, "text");
+    initial.setAttribute("x", x); initial.setAttribute("y", y + (dense ? 3 : 4));
+    initial.setAttribute("text-anchor", "middle");
+    initial.setAttribute("fill", selected ? "#f4e3bd" : "#d9c9a8");
+    initial.setAttribute("font-size", dense ? "8" : "9.5");
+    initial.textContent = (node.label || "?").slice(0, 1);
+    g.appendChild(initial);
+    const name = document.createElementNS(NS, "text");
+    name.setAttribute("x", x); name.setAttribute("y", y + radius + 11);
+    name.setAttribute("text-anchor", "middle");
+    name.setAttribute("fill", selected ? "#f4e3bd" : "#b9a98c");
+    name.setAttribute("font-size", dense ? "7.5" : "9");
+    name.textContent = (node.label || "").slice(0, dense ? 5 : 6);
+    g.appendChild(name);
+    const title = document.createElementNS(NS, "title");
+    title.textContent = `${node.label}（信任 ${node.trust ?? 0}）`;
+    g.appendChild(title);
+    g.addEventListener("click", () => {
+      if (S.character === node.id) {
+        blurCharacter();
+        return;
+      }
+      selectCharacter(node.id);
+    });
     svg.appendChild(g);
   });
 }
@@ -780,6 +1001,78 @@ $("#btnUnload").addEventListener("click", async () => {
   try { toast((await api("/api/admin/llm/unload", { method: "POST" })).message); }
   catch (err) { toast(String(err.message || err)); }
 });
+
+/* ---------------- stage pan / zoom & panel controls ---------------- */
+
+$("#charFilter")?.addEventListener("input", (e) => {
+  S.charFilter = e.target.value;
+  if (S.session) renderChars();
+});
+
+$("#btnGraphScope")?.addEventListener("click", () => {
+  S.graphShowAll = !S.graphShowAll;
+  if (S.session) renderGraph(S.session);
+});
+
+$("#btnStageReset")?.addEventListener("click", resetStageView);
+$("#btnStageZoomIn")?.addEventListener("click", () => {
+  const v = S.stageView;
+  zoomStageAt(1.2, (v?.vw || 0) / 2, (v?.vh || 0) / 2);
+});
+$("#btnStageZoomOut")?.addEventListener("click", () => {
+  const v = S.stageView;
+  zoomStageAt(1 / 1.2, (v?.vw || 0) / 2, (v?.vh || 0) / 2);
+});
+
+(function bindStagePanZoom() {
+  const stage = $("#stage");
+  if (!stage) return;
+  stage.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    if (e.target.closest(".stage-tools")) return;
+    const v = S.stageView;
+    if (!v || v.worldW <= v.vw + 4) return;
+    const start = { x: e.clientX, y: e.clientY, tx: v.tx, ty: v.ty, moved: false };
+    const onMove = (ev) => {
+      const dx = ev.clientX - start.x;
+      const dy = ev.clientY - start.y;
+      if (!start.moved && Math.hypot(dx, dy) < 5) return;
+      start.moved = true;
+      S.stageView.suppressClick = true;
+      stage.classList.add("dragging");
+      v.tx = start.tx + dx;
+      v.ty = start.ty + dy;
+      clampStageView();
+      applyStageTransform();
+    };
+    const onUp = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+      stage.classList.remove("dragging");
+      if (start.moved) setTimeout(() => { S.stageView.suppressClick = false; }, 60);
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+  });
+  stage.addEventListener("wheel", (e) => {
+    const v = S.stageView;
+    if (!v || v.worldW <= v.vw + 4) return;
+    e.preventDefault();
+    const rect = stage.getBoundingClientRect();
+    zoomStageAt(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX - rect.left, e.clientY - rect.top);
+  }, { passive: false });
+  stage.addEventListener("dblclick", (e) => {
+    if (e.target.closest(".figure, .stage-tools")) return;
+    resetStageView();
+  });
+  let resizeTimer = null;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { if (S.session) renderStage(); }, 150);
+  });
+})();
 
 /* ---------------- boot ---------------- */
 

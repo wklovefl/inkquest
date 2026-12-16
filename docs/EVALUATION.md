@@ -8,7 +8,7 @@
 ```
 $ python -m pytest -q
 .......................................                                  [100%]
-100 passed
+101 passed
 ```
 
 | 测试文件 | 覆盖点 | 条数 |
@@ -21,7 +21,7 @@ $ python -m pytest -q
 | `test_cache.py` | 同 prompt 命中、不同 prompt 不命中、schema/温度参与 key | 3 |
 | `test_api.py` | 健康检查、书架、完整游戏链路、404、短文本校验、建议问题、第一人称回复 | 11 |
 | `test_review.py` | 三种叙事风格覆盖、移动事件、空幕拒绝、非法幕号、改名持久化 | 5 |
-| `test_frontend.py` | app.js 用到的 DOM id 必须存在于 index.html；校对页接线；前端无密钥 | 3 |
+| `test_frontend.py` | app.js 用到的 DOM id 必须存在于 index.html；校对页接线；前端无密钥；多人舞台/图谱控件接线 | 4 |
 | `test_deploy.py` | compose 服务/端口、Dockerfile 自包含、CI 步骤、.gitignore 保护 | 4 |
 | `test_pipeline.py` | 名字清洗与合并（保留最长名）、物证过滤/去重 | 4 |
 | `test_art_pack.py` | 去背裁切/统一画布/WebP/manifest、webp 覆盖命名 | 7 |

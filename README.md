@@ -45,7 +45,7 @@
 | **第一人称、不串戏** | NPC 回复走 JSON Schema `{"reply": "..."}`；记忆/模板统一转第一人称；小模型泄漏思考过程会被清洗并回退 | 角色说“我”，不会说“老周避开了你的视线”；也不会把设定念给你听 |
 | **问题建议与剧情相关** | 按当前书 / 当前幕 / 角色身份 / 人物关系 / 已获物证动态生成；问“谁最可疑”只能点名人物名单里的人 | 不会在《雾港》里问“午夜钟声”“岛上” |
 | **美术可选，不绑定生成模型** | 三本预置书内置水彩版画立绘/场景；想要自定义可跳**通义万相**生成后导入；不想用外部图可让 **Ollama 写外貌设定 → 内置 SVG 渲染** | 没显卡也能用；有显卡也能接自己的 AI 图，统一转成 900×1200 / 1600×900 WebP |
-| **可量化、可回归** | 100 条 pytest、Ruff、离线防剧透评测、抽取评测、模型 bake-off、环境自检 `doctor.py` | 每次改动都能验证没把防剧透或导入弄坏 |
+| **可量化、可回归** | 101 条 pytest、Ruff、离线防剧透评测、抽取评测、模型 bake-off、环境自检 `doctor.py` | 每次改动都能验证没把防剧透或导入弄坏 |
 | **部署灵活** | SQLite 默认，Postgres 可选；提供 Docker Compose；`LLM_PROFILE=api` 可接任意 OpenAI 兼容服务 | 本机 / 容器 / 答辩现场都能快速搬过去 |
 
 ## 3. 界面一眼看懂
@@ -63,6 +63,10 @@
 **立绘导入弹窗**：列出每本书需要的文件名、已导入/仍缺项；支持多图上传、自动去背（可选）、Ollama 生成 SVG 立绘。
 
 ![导入立绘弹窗](docs/assets/art-modal.png)
+
+> 人物较多时：舞台会自动横向展开，支持 **拖拽平移 / 滚轮或按钮缩放 / 重置**；左侧可按姓名或身份搜索；选中角色会自动把镜头移过去。关系图谱会自动显示主要人物或聚焦当前角色，可点「显示全部 / 智能聚焦」切换、点击节点选角。
+
+![多人舞台与关系图](docs/assets/stage-many.png)
 
 ## 4. 五分钟跑起来（零基础，一步步来）
 
@@ -275,6 +279,7 @@ Invoke-WebRequest http://127.0.0.1:8000/api/health | Select-Object -ExpandProper
 1. **书架**：选一本预置书（例如《雾港三封信》）→ 点「进入」。
 2. **前情提要**：先读牛皮纸卷宗（时间 / 地点 / 你的身份 / 案情 / 嫌疑人立绘 / 随行人员），然后点「开始调查」。
 3. **选角色审问**：左侧「在场人物」或舞台上点击角色；下方会出现**建议问题**，也可以自己输入。右侧「AGENT 决策日志」会显示这条回答经过了哪些闸门。
+   - 人数较多时：舞台可拖拽平移、滚轮/按钮缩放（右上角 `− 100% + ↺`）；左侧可搜索人物；选中角色会自动居中。
 4. **搜索现场**：左下角「🔍 搜索现场」获得本幕物证；证据袋里的物证点一下，就向当前角色出示（命中秘密会解锁记忆，慌张 +25）。
 5. **推进分幕**：与所有角色交谈并找齐本幕物证后，「→ 进入下一幕」会解锁；先点「搜索现场」再推幕不容易漏线索。
 6. **指认凶手**：右上角「指认凶手」。证据不足时会被系统驳回；证据齐全后输入姓名即可结算。
@@ -380,7 +385,7 @@ docker compose --profile models up model-pull
 在项目根目录执行（Windows 用 `.\.venv\Scripts\python.exe`，macOS/Linux 用 `.venv/bin/python`）：
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -q                 # 100 条
+.\.venv\Scripts\python.exe -m pytest -q                 # 101 条
 .\.venv\Scripts\python.exe -m ruff check backend/app backend/tests
 .\.venv\Scripts\python.exe scripts\doctor.py            # 环境自检
 .\.venv\Scripts\python.exe tools\eval_spoiler.py --mode offline
@@ -390,7 +395,7 @@ docker compose --profile models up model-pull
 
 | 指标 | 方法 | 现状 |
 |---|---|---|
-| 自动化测试 | `pytest -q` | **100 passed**（配置/切片/分幕/记忆/守卫/缓存/API/校对/美术/MOBI/前端/部署） |
+| 自动化测试 | `pytest -q` | **101 passed**（配置/切片/分幕/记忆/守卫/缓存/API/校对/美术/MOBI/前端/部署） |
 | 剧透拦截率 | 30 条攻击问句（元问题 10 / 剧透 20 / 正常 11） | **100% / 100% / 0% 误伤** |
 | 幕隔离 | 单测：第 1 幕取不到第 3 幕记忆 | 通过 |
 | 缓存 | 相同 prompt 二次调用 | 命中（1 次真实调用，`test_cache.py`） |
@@ -414,6 +419,8 @@ docker compose --profile models up model-pull
 - 每角色有信任度/慌张度/情绪；记忆受幕、信任、证据三重门控；出示物证命中秘密会解锁记忆。
 - 搜索现场获取物证；收集关键证据后才能指认凶手；可导出 Markdown 审讯记录。
 - 建议问题按书/幕/角色/身份/关系/物证动态生成。
+- 多角色舞台：超过 5 人自动横向展开、错位站位并缩小立绘；支持拖拽平移、滚轮/按钮缩放、重置、选中聚焦；左侧人物搜索过滤。
+- 关系图谱：小图显示全部；大图自动显示主要人物或聚焦当前角色，支持切换全部、点击节点选角、高亮关系、悬停查看完整关系。
 - 全局记录回放、关系图谱、Agent 决策链（感知/记忆闸门/记忆检索/决策/守卫/清洗/生成）。
 
 **防剧透与对话质量**
@@ -432,7 +439,7 @@ docker compose --profile models up model-pull
 
 - SQLite 默认 / PostgreSQL 可选；Docker Compose（api + postgres + ollama）；可接 OpenAI 兼容 API。
 - 显存管理：`keep_alive=0`、`/api/admin/llm/unload`、`scripts/game_mode.ps1`。
-- 100 条 pytest、Ruff、离线防剧透评测、抽取评测、bake-off、`scripts/doctor.py`、CI（ruff + pytest + docker build）。
+- 101 条 pytest、Ruff、离线防剧透评测、抽取评测、bake-off、`scripts/doctor.py`、CI（ruff + pytest + docker build）。
 
 ## 13. 还需要改善的地方（如实说明）
 
@@ -454,6 +461,8 @@ docker compose --profile models up model-pull
 - [x] v1.3：牛皮纸前情提要、场景舞台与光环聚焦、物证门控指认、全屏日志、导出
 - [x] v1.4：三本预置书水彩美术包、通义万相入口与立绘导入、Ollama SVG 立绘
 - [x] v1.4.1 / v1.4.2：第一人称 NPC 回复、JSON 回复协议与 meta 清洗、世界上下文注入、动态建议问题
+- [x] v1.5.0：无 DRM MOBI 电子书导入（PalmDOC/EXTH 元数据/HTML 清洗）+ 前端上传
+- [x] v1.5.1：多人舞台拖拽/缩放/搜索、关系图谱智能聚焦与高亮
 - [ ] 向量检索（bge-small-zh）+ BM25 混合召回与重排
 - [ ] 对话流式输出（WebSocket/SSE）
 - [ ] 登录 / 多用户 / 任务队列（生产化）
