@@ -4,7 +4,7 @@ async def test_health_reports_mock_engine(client):
     data = resp.json()
     assert data["status"] == "ok"
     assert data["provider"] == "mock"
-    assert data["version"] == "1.6.2"
+    assert data["version"] == "1.6.3"
 
 
 async def test_seed_book_is_available(client):
@@ -247,3 +247,57 @@ async def test_cleanup_removes_fabricated_characters_and_sets_detective(client, 
     async with db_session() as session:
         beat = (await session.execute(select(Beat).where(Beat.book_id == book_id))).scalar_one()
         assert beat.who == ["詹姆斯·谢泼德"]
+
+
+async def test_truth_setting_enables_accusation_for_imported_book(client, db_session):
+    from app.db.models import Act, Beat, Book, Character
+
+    async with db_session() as session:
+        book = Book(
+            title="真相测试", author="", source_hash="truth-test-hash",
+            raw_text="老周说：“我在灯塔。”" * 8, status="READY", char_count=80,
+        )
+        session.add(book)
+        await session.flush()
+        session.add(Character(book_id=book.id, name="老周", role="灯塔看守", persona="p", speech_style="s"))
+        session.add(Character(book_id=book.id, name="林素", role="报关员", persona="p", speech_style="s"))
+        session.add(Act(book_id=book.id, idx=1, title="第一幕", goal="查清"))
+        beat = Beat(book_id=book.id, act_idx=1, who=["老周"], what="老周说话")
+        session.add(beat)
+        await session.commit()
+        book_id = book.id
+        beat_id = beat.id
+
+    acts = (await client.get(f"/api/books/{book_id}/acts")).json()
+    assert set(acts["characters"]) == {"老周", "林素"}
+    assert acts["killer"] == ""
+
+    bad = await client.put(
+        f"/api/books/{book_id}/acts",
+        json={"acts": [{"idx": 1, "title": "第一幕", "goal": "查清"}], "assignments": {beat_id: 1}, "killer": "罗杰"},
+    )
+    assert bad.status_code == 400
+    assert "不在当前可审问角色中" in bad.json()["error"]["message"]
+
+    ok = await client.put(
+        f"/api/books/{book_id}/acts",
+        json={
+            "acts": [{"idx": 1, "title": "第一幕", "goal": "查清"}],
+            "assignments": {beat_id: 1},
+            "killer": "老周",
+            "solution": "老周其实是凶手",
+        },
+    )
+    assert ok.status_code == 200, ok.text
+    state = (await client.post("/api/sessions", json={"book_id": book_id})).json()
+    assert state["can_accuse"] is True
+    wrong = await client.post(
+        f"/api/sessions/{state['session_id']}/guess", json={"name": "林素"}
+    )
+    assert wrong.status_code == 200 and wrong.json()["correct"] is False
+    right = await client.post(
+        f"/api/sessions/{state['session_id']}/guess", json={"name": "老周"}
+    )
+    result = right.json()
+    assert result["correct"] is True
+    assert "老周其实是凶手" in result["message"]

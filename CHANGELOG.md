@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.6.3] - 2026-12-16
+
+### Added
+- 校对页「真相设置」：可从存活角色中指定凶手并填写真相说明，保存到 `book.killer / book.solution`；`GET /api/books/{id}/acts` 返回 `characters / killer / solution`，`PUT` 校验凶手必须是当前可审问角色（死者或未收录角色会被拒绝）。
+- 导入书设置凶手后「指认凶手」可正常判定；没有“必须物证”记忆时不再卡在 `can_accuse=false`。
+- 测试：导入书真相设置 → 指认对/错 全链路测试。
+
+### Changed
+- 版本 1.6.3；pytest 108 → **109**。
+
 ## [1.6.2] - 2026-12-16
 
 ### Fixed

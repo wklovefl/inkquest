@@ -292,7 +292,7 @@ class GameService:
             "act_clues": found,
             "act_clue_total": len(act_clues),
             "ready": talks >= len(names) and found >= len(act_clues),
-            "can_accuse": bool(required) and missing == 0,
+            "can_accuse": bool(killer) and (not required or missing == 0),
             "missing": missing,
         }
 

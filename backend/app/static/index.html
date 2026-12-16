@@ -216,6 +216,16 @@
         <aside class="panel">
           <h3 class="panel-title">幕</h3>
           <div id="reviewActs"></div>
+          <h3 class="panel-title">真相设置 <span class="muted small">导入书可选</span></h3>
+          <div class="truth-card">
+            <label>凶手（从存活角色中选择）
+              <select id="reviewKiller"></select>
+            </label>
+            <label>真相说明
+              <textarea id="reviewSolution" rows="4" placeholder="结案时展示的真相说明…"></textarea>
+            </label>
+            <p class="muted small">导入书默认没有标准答案；设置凶手后「指认凶手」才会判定对错。</p>
+          </div>
         </aside>
         <section class="panel">
           <h3 class="panel-title">事件归属 <span class="muted small">金色 = 关键事件</span></h3>

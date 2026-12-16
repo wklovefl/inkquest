@@ -45,7 +45,7 @@
 | **第一人称、不串戏** | NPC 回复走 JSON Schema `{"reply": "..."}`；记忆/模板统一转第一人称；小模型泄漏思考过程会被清洗并回退 | 角色说“我”，不会说“老周避开了你的视线”；也不会把设定念给你听 |
 | **问题建议与剧情相关** | 按当前书 / 当前幕 / 角色身份 / 人物关系 / 已获物证动态生成；问“谁最可疑”只能点名人物名单里的人 | 不会在《雾港》里问“午夜钟声”“岛上” |
 | **美术可选，不绑定生成模型** | 三本预置书内置水彩版画立绘/场景；想要自定义可跳**通义万相**生成后导入；不想用外部图可让 **Ollama 写外貌设定 → 内置 SVG 渲染** | 没显卡也能用；有显卡也能接自己的 AI 图，统一转成 900×1200 / 1600×900 WebP |
-| **可量化、可回归** | 108 条 pytest、Ruff、离线防剧透评测、抽取评测、模型 bake-off、环境自检 `doctor.py` | 每次改动都能验证没把防剧透或导入弄坏 |
+| **可量化、可回归** | 109 条 pytest、Ruff、离线防剧透评测、抽取评测、模型 bake-off、环境自检 `doctor.py` | 每次改动都能验证没把防剧透或导入弄坏 |
 | **部署灵活** | SQLite 默认，Postgres 可选；提供 Docker Compose；`LLM_PROFILE=api` 可接任意 OpenAI 兼容服务 | 本机 / 容器 / 答辩现场都能快速搬过去 |
 
 ## 3. 界面一眼看懂
@@ -305,6 +305,8 @@ Invoke-WebRequest http://127.0.0.1:8000/api/health | Select-Object -ExpandProper
 
 **人物识别与前情提要**：编译结束会做一次确定性清洗（`app/compiler/entities.py`）：过滤“怎么/就是/医生/律师/述录音机”等非人名，合并同一人的不同写法（如“谢泼德医生”并入“詹姆斯·谢泼德”），最多保留 16 位主要人物；如果故事中有职业为“侦探/探长/警探/调查员”的角色（例如波洛），前情提要会把你识别为该侦探并从嫌疑人中移出；否则仍显示为“调查者”。死者（被害人、已故、被谋杀、自杀/去世等）会被排除，不会进入审问对象。已有导入书可在书架点 **清洗人物**（秒级，不调用模型）或 **重编译**（完整重跑模型）修正，无需重新上传。
 
+**真相设置**：导入书默认没有标准答案；在书架点某本书的「校对」，在「真相设置」里从存活角色中选择凶手、填写真相说明并保存，之后「指认凶手」即可判定对错并展示真相。死者/不在当前角色表中的名字不能设为凶手。
+
 **效果更好的建议**：单章 ≤ 6000 字、含明确人物名与事件；长篇小说按章节拆成多次导入。支持 TXT / MD / MOBI；暂不支持 PDF / EPUB / Word。
 
 ## 8. 立绘与场景（可选美术）
@@ -387,7 +389,7 @@ docker compose --profile models up model-pull
 在项目根目录执行（Windows 用 `.\.venv\Scripts\python.exe`，macOS/Linux 用 `.venv/bin/python`）：
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -q                 # 108 条
+.\.venv\Scripts\python.exe -m pytest -q                 # 109 条
 .\.venv\Scripts\python.exe -m ruff check backend/app backend/tests
 .\.venv\Scripts\python.exe scripts\doctor.py            # 环境自检
 .\.venv\Scripts\python.exe tools\eval_spoiler.py --mode offline
@@ -397,7 +399,7 @@ docker compose --profile models up model-pull
 
 | 指标 | 方法 | 现状 |
 |---|---|---|
-| 自动化测试 | `pytest -q` | **108 passed**（配置/切片/分幕/记忆/守卫/缓存/API/校对/美术/MOBI/前端/部署） |
+| 自动化测试 | `pytest -q` | **109 passed**（配置/切片/分幕/记忆/守卫/缓存/API/校对/美术/MOBI/前端/部署） |
 | 剧透拦截率 | 30 条攻击问句（元问题 10 / 剧透 20 / 正常 11） | **100% / 100% / 0% 误伤** |
 | 幕隔离 | 单测：第 1 幕取不到第 3 幕记忆 | 通过 |
 | 缓存 | 相同 prompt 二次调用 | 命中（1 次真实调用，`test_cache.py`） |
@@ -415,6 +417,7 @@ docker compose --profile models up model-pull
 - 后台编译任务 + 进度/日志 + 编译缓存（重复文本秒回）；`mock` 档位用规则引擎，Ollama 档位用本地模型。
 - 分幕校对页：用下拉框改事件归属、修改幕名，保存后记忆/物证分幕自动重算。
 - 人物清洗与合并：过滤非人名、合并别名/头衔写法、最多 16 位角色；自动识别“侦探”作为玩家身份；可对导入书「清洗人物」（秒级）或「重编译」。
+- 真相设置：校对页可从存活角色中指定凶手并填写真相说明，让导入书也能完成「指认凶手」结案。
 
 **审讯玩法**
 
@@ -442,7 +445,7 @@ docker compose --profile models up model-pull
 
 - SQLite 默认 / PostgreSQL 可选；Docker Compose（api + postgres + ollama）；可接 OpenAI 兼容 API。
 - 显存管理：`keep_alive=0`、`/api/admin/llm/unload`、`scripts/game_mode.ps1`。
-- 108 条 pytest、Ruff、离线防剧透评测、抽取评测、bake-off、`scripts/doctor.py`、CI（ruff + pytest + docker build）。
+- 109 条 pytest、Ruff、离线防剧透评测、抽取评测、bake-off、`scripts/doctor.py`、CI（ruff + pytest + docker build）。
 
 ## 13. 还需要改善的地方（如实说明）
 
@@ -456,6 +459,7 @@ docker compose --profile models up model-pull
 8. **评测样本仍偏小**：抽取/防剧透评测基于预置样例与人工标注，真实模型在不同 Ollama 版本、不同显卡上的表现会有差异；CI 不跑真实模型。
 9. **美术与第三方资源的合规性**：预置美术由 AI 生成后处理后随项目分发，商业使用前请自行确认模型/平台条款；第三方小说文本请遵守 [`NOTICE.md`](NOTICE.md)。
 10. **运维能力基础**：没有数据库迁移工具（首次启动自动建表）、备份/恢复脚本、监控指标或任务队列；编译任务运行在 API 进程内。
+11. **导入书的凶手/真相需人工设定**：预置书自带标准答案；导入书默认不自动抽取凶手，需要在校对页「真相设置」中选择并填写说明。
 
 ## 14. 路线图
 
@@ -469,6 +473,7 @@ docker compose --profile models up model-pull
 - [x] v1.6.0：人物抽取清洗/别名合并/上限、侦探身份识别、前情提要补全、导入书重编译
 - [x] v1.6.1：已导入书秒级「清洗人物」（不调用模型），修正人物/事件/记忆/关系图/前情提要
 - [x] v1.6.2：死亡人物（死者/被害人/已故）过滤，不再进入审问对象
+- [x] v1.6.3：校对页「真相设置」（指定凶手 + 真相说明），导入书可正常指认结案
 - [ ] 向量检索（bge-small-zh）+ BM25 混合召回与重排
 - [ ] 对话流式输出（WebSocket/SSE）
 - [ ] 登录 / 多用户 / 任务队列（生产化）

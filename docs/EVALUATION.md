@@ -8,7 +8,7 @@
 ```
 $ python -m pytest -q
 .......................................                                  [100%]
-108 passed
+109 passed
 ```
 
 | 测试文件 | 覆盖点 | 条数 |
@@ -19,7 +19,7 @@ $ python -m pytest -q
 | `test_memory.py` | 幕锁、信任门、证据门、关键词重排 | 4 |
 | `test_guard.py` | 剧透/元问题拦截、输出泄露、语气对信任的影响、meta 清洗、第一人称规范化、离线回退、世界上下文注入 | 20 |
 | `test_cache.py` | 同 prompt 命中、不同 prompt 不命中、schema/温度参与 key | 4 |
-| `test_api.py` | 健康检查、书架、完整游戏链路、404、短文本校验、建议问题、第一人称回复、重编译、人物清洗 | 13 |
+| `test_api.py` | 健康检查、书架、完整游戏链路、404、短文本校验、建议问题、第一人称回复、重编译、人物清洗、真相设置与指认 | 14 |
 | `test_review.py` | 三种叙事风格覆盖、移动事件、空幕拒绝、非法幕号、改名持久化 | 5 |
 | `test_frontend.py` | app.js 用到的 DOM id 必须存在于 index.html；校对页接线；前端无密钥；多人舞台/图谱控件接线 | 4 |
 | `test_deploy.py` | compose 服务/端口、Dockerfile 自包含、CI 步骤、.gitignore 保护 | 5 |

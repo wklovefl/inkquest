@@ -891,6 +891,17 @@ function renderReview() {
     </div>`).join("");
   document.querySelectorAll("[data-beat]").forEach((sel) => sel.addEventListener("change", updateReviewCounts));
   updateReviewCounts();
+  const killerSel = $("#reviewKiller");
+  const chars = data.characters || [];
+  const currentKiller = data.killer || "";
+  const options = [`<option value="">（未设置，暂不判定）</option>`].concat(
+    chars.map((name) => `<option value="${esc(name)}" ${name === currentKiller ? "selected" : ""}>${esc(name)}</option>`),
+  );
+  if (currentKiller && !chars.includes(currentKiller)) {
+    options.push(`<option value="${esc(currentKiller)}" selected>${esc(currentKiller)}（不在当前可审问角色中）</option>`);
+  }
+  killerSel.innerHTML = options.join("");
+  $("#reviewSolution").value = data.solution || "";
 }
 
 function updateReviewCounts() {
@@ -913,11 +924,13 @@ async function saveReview() {
   document.querySelectorAll("[data-beat]").forEach((sel) => {
     assignments[sel.dataset.beat] = Number(sel.value);
   });
+  const killer = $("#reviewKiller").value.trim();
+  const solution = $("#reviewSolution").value.trim();
   try {
     await api(`/api/books/${S.review.book_id}/acts`, {
-      method: "PUT", body: JSON.stringify({ acts, assignments }),
+      method: "PUT", body: JSON.stringify({ acts, assignments, killer, solution }),
     });
-    toast("分幕已保存，记忆与物证已按新幕重算");
+    toast(killer ? "分幕与真相设置已保存，记忆与物证已按新幕重算" : "分幕已保存（未设置标准答案）");
     await openReview(S.review.book_id);
   } catch (err) {
     toast(String(err.message || err));

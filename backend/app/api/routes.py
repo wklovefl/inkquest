@@ -79,6 +79,8 @@ class ActEdit(BaseModel):
 class ActReviewRequest(BaseModel):
     acts: list[ActEdit] = Field(min_length=1)
     assignments: dict[int, int] = Field(default_factory=dict)
+    killer: str | None = None
+    solution: str | None = None
 
 
 # ---------------- compile job runner ----------------
@@ -159,7 +161,7 @@ async def health(db: AsyncSession = Depends(get_db)) -> dict:
         "keep_alive": spec.keep_alive,
         "cache": settings.cache_enabled,
         "books": books,
-        "version": "1.6.2",
+        "version": "1.6.3",
     }
 
 
@@ -722,10 +724,16 @@ async def get_book_acts(book_id: int, db: AsyncSession = Depends(get_db)) -> dic
     beats = list(
         (await db.execute(select(BeatRow).where(BeatRow.book_id == book_id).order_by(BeatRow.id))).scalars().all()
     )
+    chars = list(
+        (await db.execute(select(CharRow).where(CharRow.book_id == book_id).order_by(CharRow.id))).scalars().all()
+    )
     return {
         "book_id": book.id,
         "title": book.title,
         "profile": book.profile,
+        "characters": [c.name for c in chars],
+        "killer": book.killer or "",
+        "solution": book.solution or "",
         "acts": [{"idx": a.idx, "title": a.title, "goal": a.goal, "scene": a.scene, "time_of_day": a.time_of_day} for a in acts],
         "beats": [
             {"id": b.id, "what": b.what, "act_idx": b.act_idx, "is_key": b.is_key, "is_secret": b.is_secret}
@@ -790,8 +798,23 @@ async def update_book_acts(
     for sess in sessions:
         sess.act_idx = max(1, min(sess.act_idx, len(idxs)))
 
+    if req.killer is not None or req.solution is not None:
+        chars = list(
+            (await db.execute(select(CharRow).where(CharRow.book_id == book_id))).scalars().all()
+        )
+        names = {c.name for c in chars}
+        if req.killer is not None:
+            killer = req.killer.strip()
+            if killer and killer not in names:
+                raise AppError(f"凶手「{killer}」不在当前可审问角色中（死者或未收录角色不能作为凶手）")
+            book.killer = killer
+            for char in chars:
+                char.is_killer = bool(killer) and char.name == killer
+        if req.solution is not None:
+            book.solution = req.solution.strip()[:2000]
+
     await db.commit()
-    return {"ok": True, "acts": len(idxs), "beats": len(beats)}
+    return {"ok": True, "acts": len(idxs), "beats": len(beats), "killer": book.killer or ""}
 
 
 @router.get("/api/jobs/{job_id}")
