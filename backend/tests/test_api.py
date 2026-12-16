@@ -4,7 +4,7 @@ async def test_health_reports_mock_engine(client):
     data = resp.json()
     assert data["status"] == "ok"
     assert data["provider"] == "mock"
-    assert data["version"] == "1.4.0"
+    assert data["version"] == "1.4.1"
 
 
 async def test_seed_book_is_available(client):
@@ -122,3 +122,34 @@ async def test_halo_disappears_after_talking(client):
     flags = {c["name"]: c["has_new"] for c in after["characters"]}
     assert flags[name] is False
     assert sum(1 for v in flags.values() if v) == len(flags) - 1
+
+
+async def test_state_suggestions_are_book_aware(client):
+    books = (await client.get("/api/books")).json()
+    book = next(b for b in books if b["title"] == "雾港三封信")
+    state = (await client.post("/api/sessions", json={"book_id": book["id"]})).json()
+    for c in state["characters"]:
+        tips = c["suggestions"]
+        assert tips, c["name"]
+        assert not any("午夜钟声" in t or "岛上" in t for t in tips), tips
+    chen = next(c for c in state["characters"] if c["name"] == "陈默")
+    assert any("案发当时" in t for t in chen["suggestions"])
+    assert any("你见过「" in t or "关于「" in t for t in chen["suggestions"])
+    assert any("白老板" in t for t in chen["suggestions"])
+    assert any("白鸥号大副" in t for t in chen["suggestions"])
+
+
+async def test_chat_reply_stays_first_person(client):
+    books = (await client.get("/api/books")).json()
+    book = next(b for b in books if b["title"] == "雾港三封信")
+    state = (await client.post("/api/sessions", json={"book_id": book["id"]})).json()
+    sid = state["session_id"]
+    res = await client.post(
+        f"/api/sessions/{sid}/chat",
+        json={"character": "老周", "text": "案发当时，你在哪里？"},
+    )
+    assert res.status_code == 200
+    reply = res.json()["reply"]
+    assert "老周" not in reply
+    assert "岛上" not in reply
+    assert "我" in reply

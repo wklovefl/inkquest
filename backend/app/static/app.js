@@ -326,7 +326,14 @@ function blurCharacter() {
 }
 
 function renderSuggestions() {
-  const tips = ["你昨晚在哪里？", "你听见午夜钟声了吗？", "你和他是什么关系？", "岛上最近有谁不对劲？", "请把你知道的都告诉我。"];
+  const st = S.session;
+  const ch = st?.characters?.find((x) => x.name === S.character);
+  const fallback = [
+    "案发当时，你在哪里？",
+    `关于「${st?.act_title || "这件事"}」，你看到了什么？`,
+    "你觉得这件事里谁最可疑？",
+  ];
+  const tips = ch?.suggestions?.length ? ch.suggestions : fallback;
   $("#suggest").innerHTML = tips.map((t) => `<button class="chip">${esc(t)}</button>`).join("");
   $("#suggest").querySelectorAll(".chip").forEach((b) =>
     b.addEventListener("click", () => {

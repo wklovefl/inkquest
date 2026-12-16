@@ -37,7 +37,7 @@ async def lifespan(_: FastAPI):
 app = FastAPI(
     title="InkQuest · 墨案",
     description="把推理小说编译成可审问世界的本地 AI 引擎",
-    version="1.4.0",
+    version="1.4.1",
     lifespan=lifespan,
 )
 register_exception_handlers(app)

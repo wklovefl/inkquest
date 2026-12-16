@@ -49,13 +49,14 @@ def check_output(text: str, locked_terms: list[str]) -> GuardHit:
 
 
 def deflection(name: str, category: str, style: str = "") -> str:
+    """In-character first-person brush-off (no third-person narration)."""
     if category == "meta":
-        return f"{name}怔了一下，像没听懂你的话：“你说的这些……我从未听过。你莫不是喝了酒？”"
+        return "“你说的这些……我从未听过。你莫不是喝了酒？”"
     if category == "spoiler":
-        return f"{name}皱起眉，语气有些发冷：“你在说什么？我只知道眼前这些事。要问就问，别绕弯子。”"
+        return "“你在说什么？我只知道眼前这些事。要问就问，别绕弯子。”"
     if category == "leak":
-        return f"{name}忽然收住话头，别过脸去：“……没什么。你问别的吧。”"
-    return f"{name}避开你的目光，低声道：“这件事，我现在不能说。你先去看看别处。”"
+        return "“……没什么。你问别的吧。”"
+    return "“这件事，我现在不能说。你先去看看别处。”"
 
 
 def trust_delta(text: str) -> tuple[int, int]:

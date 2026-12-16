@@ -156,6 +156,7 @@ class CharacterState(BaseModel):
     appearance: str = ""
     portrait_url: str = ""
     has_new: bool = True
+    suggestions: list[str] = Field(default_factory=list)
 
 
 class GraphNode(BaseModel):

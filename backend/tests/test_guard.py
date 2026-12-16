@@ -1,5 +1,8 @@
+import asyncio
+
 from app.game import guard
-from app.game.npc_agent import sanitize_reply
+from app.game.npc_agent import NpcAgent, extract_reply, normalize_reply, sanitize_reply
+from app.llm.mock import MockClient
 
 
 def test_spoiler_question_is_blocked():
@@ -60,5 +63,79 @@ def test_sanitize_reply_drops_state_leak_without_quotes():
 
 def test_deflection_never_leaks_content():
     text = guard.deflection("严伯", "spoiler")
-    assert "严伯" in text
+    assert "严伯" not in text
+    assert "我" in text
     assert "凶手" not in text
+
+
+def test_sanitize_reply_rejects_prompt_recitation():
+    raw = (
+        "这是一个直接要求我透露所有知道的事情的请求。回顾我的人设：我是陈默，白鸥号大副。"
+        "根据规则：\n- 我只知道上面列出的事\n- 输出格式：只输出“你：”后面的台词\n- 不可违反的规则"
+    )
+    assert sanitize_reply(raw) == ""
+
+
+def test_normalize_reply_forces_first_person():
+    assert (
+        normalize_reply("老周避开了你的视线：“雾起时老周在擦灯罩，白鸥号本应十点进港。”", "老周")
+        == "雾起时我在擦灯罩，白鸥号本应十点进港。"
+    )
+    assert normalize_reply("老周说：“我昨晚在灯塔。”", "老周") == "我昨晚在灯塔。"
+    assert normalize_reply("“我在厨房。”", "阿棠") == "我在厨房。"
+
+
+def test_offline_reply_is_first_person():
+    agent = NpcAgent(MockClient(), offline=True)
+    text, _ = asyncio.run(
+        agent.reply(
+            name="老周",
+            role="灯塔看守",
+            persona="寡言",
+            speech_style="简短",
+            memories=["老周把灯塔调暗了一格", "我的身份是灯塔看守"],
+            trust=40,
+            panic=0,
+            mood="平静",
+            player_text="案发当时，你在哪里？",
+        )
+    )
+    assert "老周" not in text
+    assert "我" in text
+    assert "岛上" not in text
+
+
+def test_extract_reply_from_json():
+    assert extract_reply('{"reply": "我在码头卸货。"}') == "我在码头卸货。"
+    assert extract_reply("我在码头卸货。") == "我在码头卸货。"
+
+
+class _JsonLLM:
+    model = "fake"
+    provider = "fake"
+
+    async def complete(self, prompt, **kwargs):  # noqa: ANN001
+        assert kwargs.get("json_schema") is not None
+        return '{"reply": "老周避开了你的视线：“雾起时老周在擦灯罩。”"}'
+
+    async def aclose(self) -> None:
+        return None
+
+
+def test_model_reply_json_is_normalized_to_first_person():
+    agent = NpcAgent(_JsonLLM(), offline=False)
+    text, trace = asyncio.run(
+        agent.reply(
+            name="老周",
+            role="灯塔看守",
+            persona="寡言",
+            speech_style="简短",
+            memories=["老周在擦灯罩"],
+            trust=35,
+            panic=0,
+            mood="平静",
+            player_text="案发当时，你在哪里？",
+        )
+    )
+    assert text == "雾起时我在擦灯罩。"
+    assert any(t.step == "生成" for t in trace)

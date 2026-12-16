@@ -33,6 +33,13 @@ from app.domain.schemas import (
 from app.game import guard
 from app.game.memory import MemoryRetriever
 from app.game.npc_agent import NpcAgent
+from app.game.reply_text import (
+    REPLY_SCHEMA,
+    extract_reply,
+    normalize_reply,
+    sanitize_reply,
+    to_first_person,
+)
 from app.llm.factory import build_client
 
 log = get_logger(__name__)
@@ -48,6 +55,49 @@ def _mood(trust: int, panic: int) -> str:
     if trust <= 25:
         return "警惕"
     return "平静"
+
+
+def _short_act_title(title: str) -> str:
+    return (title or "").split("·")[-1].strip() or "这件事"
+
+
+def build_suggestions(
+    *,
+    character_name: str,
+    role: str = "",
+    act_title: str,
+    act_idx: int,
+    clues: list[ClueRow],
+    owned: set[str],
+    relations: list[RelRow],
+) -> list[str]:
+    """Book/act/character-aware question chips (no hard-coded cross-book text)."""
+    tips: list[str] = []
+
+    def add(text: str) -> None:
+        text = (text or "").strip()
+        if text and text not in tips:
+            tips.append(text)
+
+    add("案发当时，你在哪里？")
+    act_clues = [c for c in clues if c.act_idx == act_idx]
+    act_clues.sort(key=lambda c: (not c.is_key, c.id))
+    if act_clues:
+        add(f"你见过「{act_clues[0].name}」吗？")
+    else:
+        add(f"关于「{_short_act_title(act_title)}」，你看到了什么？")
+    rel = next((r for r in relations if character_name in (r.src, r.dst)), None)
+    if rel is not None:
+        other = rel.dst if rel.src == character_name else rel.src
+        if other and other != character_name:
+            add(f"你和{other}是什么关系？")
+    role_head = (role or "").split("，")[0].split("、")[0].strip()
+    add(f"你作为{role_head}，平时都做些什么？" if role_head else "你平时都负责些什么？")
+    owned_names = [c.name for c in clues if c.code in owned]
+    if owned_names:
+        add(f"关于「{owned_names[-1]}」，你怎么解释？")
+    add("你觉得这件事里谁最可疑？")
+    return tips[:5]
 
 
 class GameService:
@@ -258,6 +308,15 @@ class GameService:
                     appearance=char.appearance or "",
                     portrait_url=f"/api/art/portrait/{book.id}/{quote(char.name)}.svg",
                     has_new=char.name not in stats["talked"],
+                    suggestions=build_suggestions(
+                        character_name=char.name,
+                        role=char.role or "",
+                        act_title=current.title if current else "",
+                        act_idx=sess.act_idx,
+                        clues=all_clues,
+                        owned=owned,
+                        relations=relations,
+                    ),
                 )
                 for char in chars
             ],
@@ -364,13 +423,14 @@ class GameService:
                     memories=visible, trust=npc.trust, panic=npc.panic, mood=npc.mood,
                 )
                 try:
-                    reply = await self.client.complete(
+                    raw = await self.client.complete(
                         f"（不要提到「{leak.matched}」或任何后面才发生的事）玩家问：{text}",
-                        system=system, temperature=0.5,
+                        system=system, temperature=0.5, json_schema=REPLY_SCHEMA,
                     )
                 except LLMError:
-                    reply = ""
-                if not reply or guard.check_output(reply, locked_terms).blocked:
+                    raw = ""
+                reply = normalize_reply(sanitize_reply(extract_reply(raw)), char.name)
+                if len(reply) < 6 or guard.check_output(reply, locked_terms).blocked:
                     reply = guard.deflection(char.name, "leak", char.speech_style)
             else:
                 reply = guard.deflection(char.name, "leak", char.speech_style)
@@ -439,10 +499,8 @@ class GameService:
             if code not in unlocked:
                 unlocked.append(code)
             npc.unlocked = unlocked
-            reply = (
-                f"{char.name}盯着「{clue.name}」看了很久，喉结动了一下。"
-                f"“……你从哪儿找到的？”他压低声音，“好，我承认，{secrets[0].content[:48]}”"
-            )
+            secret = to_first_person(secrets[0].content[:48].rstrip("。"), char.name)
+            reply = f"“……你从哪儿找到的？”我顿了顿，“好，我承认，{secret}。”"
             trace = [
                 TraceStep(step="出示证据", detail=f"「{clue.name}」命中秘密条款"),
                 TraceStep(step="决策", detail="慌张 +25 / 信任 +8，解除记忆封锁"),
@@ -451,7 +509,7 @@ class GameService:
         else:
             npc.panic = min(100, npc.panic + 5)
             npc.trust = max(0, npc.trust - 3)
-            reply = f"{char.name}扫了一眼「{clue.name}」，淡淡道：“这能说明什么？岛上的人，谁没有几件不愿提的事。”"
+            reply = "“这能说明什么？谁没有几件不愿提的事。”"
             trace = [
                 TraceStep(step="出示证据", detail="未命中任何秘密条款"),
                 TraceStep(step="决策", detail="慌张 +5 / 信任 -3"),
