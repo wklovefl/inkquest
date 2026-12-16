@@ -1,5 +1,5 @@
 const $ = (sel) => document.querySelector(sel);
-const S = { books: [], health: null, session: null, character: null, review: null, briefing: null, bookId: null, busy: false, poll: null };
+const S = { books: [], health: null, session: null, character: null, review: null, briefing: null, bookId: null, busy: false, poll: null, artBook: null, artInfo: null };
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -61,6 +61,7 @@ async function loadBooks() {
         <div class="book-foot">
           <button class="primary" data-play="${b.id}" ${b.status !== "READY" ? "disabled" : ""}>进入</button>
           <button class="ghost" data-review="${b.id}" ${b.status !== "READY" ? "disabled" : ""}>校对</button>
+          <button class="ghost" data-art="${b.id}" ${b.status !== "READY" ? "disabled" : ""}>导入立绘</button>
           <button class="ghost" data-del="${b.id}">删除</button>
         </div>
       </div>
@@ -69,6 +70,8 @@ async function loadBooks() {
   grid.querySelectorAll("[data-play]").forEach((btn) => btn.addEventListener("click", () => startGame(+btn.dataset.play)));
   grid.querySelectorAll("[data-review]").forEach((btn) =>
     btn.addEventListener("click", () => openReview(+btn.dataset.review)));
+  grid.querySelectorAll("[data-art]").forEach((btn) =>
+    btn.addEventListener("click", () => openArtModal(+btn.dataset.art)));
   grid.querySelectorAll("[data-del]").forEach((btn) => btn.addEventListener("click", async () => {
     if (!confirm("删除这本书及其编译结果？")) return;
     await api(`/api/books/${btn.dataset.del}`, { method: "DELETE" });
@@ -619,6 +622,90 @@ async function saveReview() {
 
 $("#btnReviewBack").addEventListener("click", async () => { show("Shelf"); await loadBooks(); });
 $("#btnReviewSave").addEventListener("click", saveReview);
+
+/* ---------------- art integration ---------------- */
+
+function renderArtInfo(info) {
+  const chips = (list) => list.map((n) => `<span class="chip">${esc(n)}</span>`).join("");
+  $("#artRequired").innerHTML = `
+    <div class="muted small">本书需要的文件名（文件名即角色名，场景用 scene_N）：</div>
+    <div class="chips">${chips(info.required || [])}</div>
+    <div class="muted small">已导入：${info.present?.length ? esc(info.present.join("、")) : "无"}</div>
+    <div class="muted small">仍缺少：${info.missing?.length ? esc(info.missing.join("、")) : "无（全部齐全）"}</div>`;
+  const looks = Object.keys(info.looks || {}).length;
+  $("#artStatus").textContent = looks ? `已有 ${looks} 条 Ollama 外观设定` : "";
+}
+
+async function openArtModal(bookId) {
+  S.artBook = bookId;
+  $("#artModal").classList.remove("hidden");
+  $("#artResult").classList.add("hidden");
+  $("#artFiles").value = "";
+  $("#artStatus").textContent = "读取中…";
+  try {
+    const info = await api(`/api/books/${bookId}/art`);
+    S.artInfo = info;
+    $("#artTitle").textContent = `导入立绘与场景 · ${info.title}`;
+    if (info.wanxiang_url) $("#artWanxiang").href = info.wanxiang_url;
+    renderArtInfo(info);
+  } catch (err) {
+    $("#artStatus").textContent = String(err.message || err);
+  }
+}
+
+$("#artClose")?.addEventListener("click", () => $("#artModal").classList.add("hidden"));
+
+$("#artUploadBtn")?.addEventListener("click", async () => {
+  const input = $("#artFiles");
+  if (!input.files?.length) return toast("先选择图片文件");
+  const bookId = S.artBook;
+  const fd = new FormData();
+  for (const f of input.files) fd.append("files", f, f.name);
+  if ($("#artRemoveBg").checked) fd.append("remove_bg", "true");
+  const btn = $("#artUploadBtn");
+  btn.disabled = true;
+  btn.textContent = "导入中…";
+  try {
+    const res = await fetch(`/api/books/${bookId}/art/upload`, { method: "POST", body: fd });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data?.error?.message || `${res.status} ${res.statusText}`);
+    const lines = [];
+    if (data.saved?.length) lines.push(`已导入：${data.saved.map((x) => x.name).join("、")}`);
+    for (const item of data.rejected || []) lines.push(`跳过 ${item.filename}：${item.reason}`);
+    if (data.missing?.length) lines.push(`仍缺少：${data.missing.join("、")}`);
+    $("#artResult").textContent = lines.join("\n");
+    $("#artResult").classList.remove("hidden");
+    toast(data.saved?.length ? `已写入 ${data.saved.length} 张立绘/场景` : "没有文件被导入");
+    input.value = "";
+    const info = await api(`/api/books/${bookId}/art`);
+    S.artInfo = info;
+    renderArtInfo(info);
+  } catch (err) {
+    toast(String(err.message || err));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "导入到本书";
+  }
+});
+
+$("#artOllamaBtn")?.addEventListener("click", async () => {
+  const bookId = S.artBook;
+  const btn = $("#artOllamaBtn");
+  btn.disabled = true;
+  btn.textContent = "Ollama 生成中…";
+  try {
+    const res = await api(`/api/books/${bookId}/art/ollama`, { method: "POST", body: JSON.stringify({}) });
+    const looks = res.generated || {};
+    $("#artResult").textContent = Object.entries(looks).map(([k, v]) => `${k}：${v}`).join("\n");
+    $("#artResult").classList.remove("hidden");
+    toast(`已用 ${res.provider} 生成 ${Object.keys(looks).length} 条外观设定（无图角色使用 SVG）`);
+  } catch (err) {
+    toast(String(err.message || err));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "用 Ollama 生成立绘（SVG）";
+  }
+});
 
 /* ---------------- settings ---------------- */
 

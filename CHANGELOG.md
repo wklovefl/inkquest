@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.4.0] - 2026-12-16
+
+### Added
+- 三本预置小说换装：`tools/art_sync.py` 从 `data/art/src` 批量导入《灰烬庄园》7 张、《雾港》10 张、《雨夜》8 张（rembg 去背 + WebP + manifest）。
+- 主页面新增「通义万相生成立绘」入口；书架每本书新增「导入立绘」弹窗（所需文件名清单、多图上传、可选自动去背）。
+- 新接口：`GET /api/books/{id}/art`、`POST /api/books/{id}/art/upload`、`POST /api/books/{id}/art/ollama`。
+- `app/art/manage.py`（上传匹配/规范化/刷新 manifest）、`app/art/looks.py`（Ollama 外观设定）。
+- 不导入外部立绘时可用 Ollama：返回 JSON 外貌设定驱动确定性 SVG（失败自动回退原 appearance）。
+
+### Changed
+- 不内置图像生成模型，改由用户自选：通义万相 / Ollama-SVG / 默认 SVG。
+- 真图响应加 `Cache-Control: no-store`，导入后立即生效；覆盖优先级改为 WebP 优先。
+- 版本 1.4.0；pytest 77 → **81**。
+
+### Docs
+- README / `docs/ART.md` 更新美术包、导入流程、API 与 Ollama 说明。
+
 ## [1.3.3] - 2026-12-12
 
 ### Fixed

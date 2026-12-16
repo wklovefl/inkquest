@@ -1,7 +1,7 @@
 {
   "book_id": 2,
   "title": "雾港三封信",
-  "generated_at": "2026-12-13T04:31:26+00:00",
+  "generated_at": "2026-12-16T05:01:56+00:00",
   "canvas": {
     "portrait": [
       900,
@@ -15,17 +15,17 @@
   },
   "assets": [
     {
-      "name": "老周",
+      "name": "你",
       "kind": "portrait",
-      "output": "backend/data/art/2/老周.webp",
+      "output": "backend/data/art/2/你.webp",
       "width": 900,
       "height": 1200,
-      "bytes": 142654,
-      "sha256": "4c112d228a8b9ab8bfbb57a599e15fcc4c2a18824fb318049987518c81f21c1b",
-      "source": "cloud-generated",
+      "bytes": 201196,
+      "sha256": "26eb58cb5c60e5e632b36a4ffcce91976d797202fb5cfb301a99046bf0625904",
+      "source": "backend/data/art/src/grow_ready/你.png",
       "model": "isnet-general-use",
       "bg_removed": true,
-      "created_at": "2026-12-13T04:31:26+00:00"
+      "created_at": "2026-12-16T05:01:39+00:00"
     },
     {
       "name": "林素",
@@ -35,23 +35,23 @@
       "height": 1200,
       "bytes": 216748,
       "sha256": "8f2bdd52191bf8391f4882ab672e811561a8a01f729528f750bd19cf10b021fd",
-      "source": "cloud-generated",
+      "source": "backend/data/art/src/smoggy_ready/林素.png",
       "model": "isnet-general-use",
       "bg_removed": true,
-      "created_at": "2026-12-13T04:31:26+00:00"
+      "created_at": "2026-12-16T05:01:43+00:00"
     },
     {
-      "name": "陈默",
+      "name": "老周",
       "kind": "portrait",
-      "output": "backend/data/art/2/陈默.webp",
+      "output": "backend/data/art/2/老周.webp",
       "width": 900,
       "height": 1200,
-      "bytes": 308206,
-      "sha256": "0cd6fcd94c29d0a34e3b5880819c79f9179255157154f581f359a8bde5196be9",
-      "source": "cloud-generated",
+      "bytes": 142654,
+      "sha256": "4c112d228a8b9ab8bfbb57a599e15fcc4c2a18824fb318049987518c81f21c1b",
+      "source": "backend/data/art/src/smoggy_ready/老周.png",
       "model": "isnet-general-use",
       "bg_removed": true,
-      "created_at": "2026-12-13T04:31:26+00:00"
+      "created_at": "2026-12-16T05:01:46+00:00"
     },
     {
       "name": "老许",
@@ -61,23 +61,23 @@
       "height": 1200,
       "bytes": 151226,
       "sha256": "114059851d83b26d9a128c7e369536aab7d77da74dd20cca1d30c53bc743c01a",
-      "source": "cloud-generated",
+      "source": "backend/data/art/src/smoggy_ready/老许.png",
       "model": "isnet-general-use",
       "bg_removed": true,
-      "created_at": "2026-12-13T04:31:26+00:00"
+      "created_at": "2026-12-16T05:01:49+00:00"
     },
     {
-      "name": "你",
+      "name": "陈默",
       "kind": "portrait",
-      "output": "backend/data/art/2/你.webp",
+      "output": "backend/data/art/2/陈默.webp",
       "width": 900,
       "height": 1200,
-      "bytes": 201196,
-      "sha256": "26eb58cb5c60e5e632b36a4ffcce91976d797202fb5cfb301a99046bf0625904",
-      "source": "reused-from-book1",
-      "model": "reused",
+      "bytes": 308206,
+      "sha256": "0cd6fcd94c29d0a34e3b5880819c79f9179255157154f581f359a8bde5196be9",
+      "source": "backend/data/art/src/smoggy_ready/陈默.png",
+      "model": "isnet-general-use",
       "bg_removed": true,
-      "created_at": "2026-12-13T04:31:26+00:00"
+      "created_at": "2026-12-16T05:01:54+00:00"
     },
     {
       "name": "scene_1",
@@ -85,12 +85,12 @@
       "output": "backend/data/art/2/scene_1.webp",
       "width": 1600,
       "height": 900,
-      "bytes": 369758,
-      "sha256": "ac44c933b1d48d3ccc5d005f4148422f23ce53af7b34829536db77844be0b650",
-      "source": "cloud-generated",
-      "model": "trim",
+      "bytes": 379580,
+      "sha256": "881dc5abb070a5909f9967798080598604eee0f2f5c1b0715cfd523fae9557d6",
+      "source": "backend/data/art/src/smoggy_scenes/scene_1.png",
+      "model": "keep-bg",
       "bg_removed": false,
-      "created_at": "2026-12-13T04:31:26+00:00"
+      "created_at": "2026-12-16T05:01:54+00:00"
     },
     {
       "name": "scene_2",
@@ -98,12 +98,12 @@
       "output": "backend/data/art/2/scene_2.webp",
       "width": 1600,
       "height": 900,
-      "bytes": 160500,
-      "sha256": "7f497674d5934a9e0fae53094b2924a6069e9434f980885f22203998c531f3be",
-      "source": "cloud-generated",
-      "model": "trim",
+      "bytes": 160830,
+      "sha256": "b62e2e41ca9ec4ffcceeab83a198547a39646b666eaa6fadcf922f335e3c1410",
+      "source": "backend/data/art/src/smoggy_scenes/scene_2.png",
+      "model": "keep-bg",
       "bg_removed": false,
-      "created_at": "2026-12-13T04:31:26+00:00"
+      "created_at": "2026-12-16T05:01:55+00:00"
     },
     {
       "name": "scene_3",
@@ -111,12 +111,12 @@
       "output": "backend/data/art/2/scene_3.webp",
       "width": 1600,
       "height": 900,
-      "bytes": 245344,
-      "sha256": "dfcc8ca184b62967bf206ae400c56377075567d767c7a9dc48e6ab37e5bbd370",
-      "source": "graded-from-scene",
-      "model": "color-grade",
+      "bytes": 311022,
+      "sha256": "28f6d31097563b0fd78605136c1d22dcfc26e09e99bd8c8cfeb33257efa326b2",
+      "source": "backend/data/art/src/smoggy_scenes/scene_3.png",
+      "model": "keep-bg",
       "bg_removed": false,
-      "created_at": "2026-12-13T04:31:26+00:00"
+      "created_at": "2026-12-16T05:01:55+00:00"
     },
     {
       "name": "scene_4",
@@ -124,12 +124,12 @@
       "output": "backend/data/art/2/scene_4.webp",
       "width": 1600,
       "height": 900,
-      "bytes": 152232,
-      "sha256": "89484f88d4f1f97e6c4add7e610719dde52a6ffc70c52c003a6c78e3a2bf29df",
-      "source": "graded-from-scene",
-      "model": "color-grade",
+      "bytes": 194904,
+      "sha256": "03d3f7f1fc3389ee85a08e7f72db9d14ab7d3bbb3888f40b0ac006d83a0b6e1a",
+      "source": "graded:backend/data/art/src/smoggy_scenes/scene_2.png",
+      "model": "dawn-grade",
       "bg_removed": false,
-      "created_at": "2026-12-13T04:31:26+00:00"
+      "created_at": "2026-12-16T05:01:55+00:00"
     },
     {
       "name": "scene_5",
@@ -137,12 +137,12 @@
       "output": "backend/data/art/2/scene_5.webp",
       "width": 1600,
       "height": 900,
-      "bytes": 358912,
-      "sha256": "bfaf3a9c04325a555cb11bbfb91f4ad07e96e12321690e8a4a181b9ef9f09bc9",
-      "source": "graded-from-scene",
-      "model": "color-grade",
+      "bytes": 449020,
+      "sha256": "e37bb849c92a08b924a1de4112c7dd9e5e4822962e1461e03982eaaea3945c83",
+      "source": "graded:backend/data/art/src/smoggy_scenes/scene_1.png",
+      "model": "dawn-grade",
       "bg_removed": false,
-      "created_at": "2026-12-13T04:31:26+00:00"
+      "created_at": "2026-12-16T05:01:56+00:00"
     }
   ]
 }

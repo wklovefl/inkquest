@@ -13,7 +13,7 @@
 - **默认离线**：Ollama + `qwen3:4b`（开发）/ `qwen3:8b`（演示），不填任何 API Key。
 - **零模型也能玩**：内置 `mock` 引擎与预编译世界包，`git clone` 后立即可玩。
 - **可选云端**：`LLM_PROFILE=api` 接任意 OpenAI 兼容服务（DeepSeek/Qwen/GPT…）。
-- **可量化**：77 条 pytest、防剧透 A/B 脚本、编译缓存与模型 bake-off 工具。
+- **可量化**：81 条 pytest、防剧透 A/B 脚本、编译缓存与模型 bake-off 工具。
 
 > 评审/答辩：先看 [`docs/CHECKLIST.md`](docs/CHECKLIST.md)（5 分钟路径 + 评分点证据映射）。
 > 立绘画风与 Prompt：[`docs/ART_BIBLE.md`](docs/ART_BIBLE.md)。
@@ -35,10 +35,20 @@
 > 截图中的 `[清洗]` 是有意设计的兜底：小模型偶尔把思考过程当台词，系统会清洗并回退模板，
 > 保证演示不崩（见 `docs/DECISIONS.md` ADR-007）。
 >
-> 《灰烬庄园》《雾港三封信》已内置 **水彩版画美术包**（立绘 + 多幕场景，去背/统一画布/WebP）。
-> 
-> 其余书仍使用**程序化 SVG**（离线、确定性）；把真图放到 `backend/data/art/{book_id}/` 即可自动替换，
-> 见 [`docs/ART.md`](docs/ART.md)。
+> 《灰烬庄园》《雾港三封信》《雨夜事务所》均已内置 **水彩版画美术包**（立绘 + 多幕场景，去背/统一画布/WebP）。
+>
+> 想要自定义立绘？点右上角 **🎨 通义万相生成立绘 ↗** 去生成，回到书架点某本书的 **导入立绘**，按角色名/scene_N
+> 上传即可自动规范化并刷新 manifest；不想用外部立绘时，点弹窗里的 **用 Ollama 生成立绘（SVG）**——
+> Ollama 生成外貌设定，再由内置 SVG 渲染器绘制（Ollama 是文本模型，不直接出位图）。
+> 其余书籍默认使用**程序化 SVG**（离线、确定性），详见 [`docs/ART.md`](docs/ART.md)。
+
+### 立绘：可选，由你决定
+
+主页面右上角 **🎨 通义万相生成立绘 ↗** 直接打开通义万相；生成后在书架点某本书的 **导入立绘**，
+按弹窗列出的角色名 / `scene_N` 上传（自动转 900×1200 / 1600×900 WebP 并刷新 manifest）。
+不想用外部图时，点弹窗里的 **用 Ollama 生成立绘（SVG）**，由 Ollama 写外貌设定、内置渲染器绘制 SVG。
+
+![导入立绘弹窗](docs/assets/art-modal.png)
 
 ## 1. 它不是“聊天套壳”：三条硬约束
 
@@ -206,6 +216,9 @@ Template Method（抽取流水线）、State（分幕状态机）、Repository�
 | GET | `/api/books/{id}` | 书籍详情（角色/分幕/第一幕物证） |
 | POST | `/api/books/import` | 粘贴文本编译（命中 MD5 直接返回） |
 | POST | `/api/books/upload` | 上传 TXT/MD（multipart） |
+| GET | `/api/books/{id}/art` | 美术包状态（已导入 / 仍缺少 / Ollama 外观） |
+| POST | `/api/books/{id}/art/upload` | 导入用户自备立绘与场景（multipart，按文件名匹配） |
+| POST | `/api/books/{id}/art/ollama` | 用 Ollama 生成外貌设定，供 SVG 立绘使用 |
 | GET | `/api/jobs/{id}` | 编译进度与日志 |
 | POST | `/api/sessions` | 创建会话（`book_id`） |
 | GET | `/api/sessions/{id}` | 局面：幕/信任/慌张/证据/关系图 |
@@ -225,7 +238,7 @@ FastAPI 自带交互文档：<http://127.0.0.1:8000/docs>
 
 ```bash
 python scripts/doctor.py                     # 环境自检：依赖 / 种子 / 模型 / Ollama
-pytest -q                                    # 77 条：配置/切片/分幕/记忆/守卫/缓存/API/校对/前端/部署
+pytest -q                                    # 81 条：配置/切片/分幕/记忆/守卫/缓存/API/校对/美术/前端/部署
 python -m ruff check backend/app backend/tests
 python tools/eval_spoiler.py --mode offline  # 30 条诱导剧透，输出拦截率
 python tools/eval_extraction.py              # 用 mock 引擎编译示例文本，对比人工标注

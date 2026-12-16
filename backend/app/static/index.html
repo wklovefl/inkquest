@@ -18,6 +18,7 @@
     </div>
     <div class="top-actions">
       <span class="pill" id="enginePill">引擎加载中…</span>
+      <a class="ghost wanxiang-btn" id="btnWanxiang" href="https://tongyi.aliyun.com/wanxiang/" target="_blank" rel="noopener">🎨 通义万相生成立绘 ↗</a>
       <button class="ghost" id="btnSettings">模型 / 显存</button>
     </div>
   </header>
@@ -236,6 +237,32 @@
         <button class="ghost" id="accuseContinue">继续剧本</button>
         <button class="primary" id="accuseEnd">结束剧本</button>
       </div>
+    </div>
+  </div>
+
+  <!-- 立绘导入弹层 -->
+  <div class="modal hidden" id="artModal">
+    <div class="modal-card art-card">
+      <div class="modal-head">
+        <h3 id="artTitle">导入立绘与场景</h3>
+        <button class="ghost" id="artClose">关闭</button>
+      </div>
+      <p class="muted small">
+        需要 AI 立绘？到
+        <a id="artWanxiang" href="https://tongyi.aliyun.com/wanxiang/" target="_blank" rel="noopener">通义万相 ↗</a>
+        生成后，按下面的文件名保存并导入。不需要外部立绘时，点“Ollama 生成立绘”由本地模型写外貌设定并绘制 SVG。
+      </p>
+      <div class="art-required" id="artRequired"></div>
+      <div class="art-upload-row">
+        <input type="file" id="artFiles" accept="image/png,image/jpeg,image/webp" multiple />
+        <label class="check"><input type="checkbox" id="artRemoveBg" /> 自动去背（较慢）</label>
+        <button class="primary" id="artUploadBtn">导入到本书</button>
+      </div>
+      <div class="art-actions">
+        <button class="ghost" id="artOllamaBtn">用 Ollama 生成立绘（SVG）</button>
+        <span class="muted small" id="artStatus"></span>
+      </div>
+      <pre class="art-result hidden" id="artResult"></pre>
     </div>
   </div>
 

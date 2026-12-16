@@ -1,0 +1,122 @@
+{
+  "book_id": 3,
+  "title": "雨夜事务所",
+  "generated_at": "2026-12-16T05:02:11+00:00",
+  "canvas": {
+    "portrait": [
+      900,
+      1200
+    ],
+    "scene": [
+      1600,
+      900
+    ],
+    "headroom": 0.06
+  },
+  "assets": [
+    {
+      "name": "你",
+      "kind": "portrait",
+      "output": "backend/data/art/3/你.webp",
+      "width": 900,
+      "height": 1200,
+      "bytes": 201196,
+      "sha256": "26eb58cb5c60e5e632b36a4ffcce91976d797202fb5cfb301a99046bf0625904",
+      "source": "backend/data/art/src/grow_ready/你.png",
+      "model": "isnet-general-use",
+      "bg_removed": true,
+      "created_at": "2026-12-16T05:01:56+00:00"
+    },
+    {
+      "name": "周姨",
+      "kind": "portrait",
+      "output": "backend/data/art/3/周姨.webp",
+      "width": 900,
+      "height": 1200,
+      "bytes": 159372,
+      "sha256": "67c947f81f71da9cc28c3a37f09df25fbe6096f9382f9ee5a5c8e3d108baeaf4",
+      "source": "backend/data/art/src/rain_ready/周姨.png",
+      "model": "isnet-general-use",
+      "bg_removed": true,
+      "created_at": "2026-12-16T05:01:59+00:00"
+    },
+    {
+      "name": "小赵",
+      "kind": "portrait",
+      "output": "backend/data/art/3/小赵.webp",
+      "width": 900,
+      "height": 1200,
+      "bytes": 220404,
+      "sha256": "fcb4c7248826109b9be124cd95efbfe485610896eb17a10de8359b98630709db",
+      "source": "backend/data/art/src/rain_ready/小赵.png",
+      "model": "isnet-general-use",
+      "bg_removed": true,
+      "created_at": "2026-12-16T05:02:03+00:00"
+    },
+    {
+      "name": "阿梨",
+      "kind": "portrait",
+      "output": "backend/data/art/3/阿梨.webp",
+      "width": 900,
+      "height": 1200,
+      "bytes": 203196,
+      "sha256": "bc8227f27cc0c50fe8b21733eb02be998b8ffde2e7c750ae1d243d767227c02a",
+      "source": "backend/data/art/src/rain_ready/阿梨.png",
+      "model": "isnet-general-use",
+      "bg_removed": true,
+      "created_at": "2026-12-16T05:02:06+00:00"
+    },
+    {
+      "name": "顾明远",
+      "kind": "portrait",
+      "output": "backend/data/art/3/顾明远.webp",
+      "width": 900,
+      "height": 1200,
+      "bytes": 163614,
+      "sha256": "92f0840486791adb120c580a7f9ac030264633166f26ffa3c3e51c6ad04ee041",
+      "source": "backend/data/art/src/rain_ready/顾明远.png",
+      "model": "isnet-general-use",
+      "bg_removed": true,
+      "created_at": "2026-12-16T05:02:10+00:00"
+    },
+    {
+      "name": "scene_1",
+      "kind": "scene",
+      "output": "backend/data/art/3/scene_1.webp",
+      "width": 1600,
+      "height": 900,
+      "bytes": 298874,
+      "sha256": "64ed0f8d5b5c4a132766a5ce03e823be06935fafea078f3cd76c63d8badc25ba",
+      "source": "backend/data/art/src/rain_scenes/scene_1.png",
+      "model": "keep-bg",
+      "bg_removed": false,
+      "created_at": "2026-12-16T05:02:10+00:00"
+    },
+    {
+      "name": "scene_2",
+      "kind": "scene",
+      "output": "backend/data/art/3/scene_2.webp",
+      "width": 1600,
+      "height": 900,
+      "bytes": 364264,
+      "sha256": "4ebd2e3d7005af0b7b26f92ced978a63599cb09d34cde38cbcd6c2969b34c322",
+      "source": "backend/data/art/src/rain_scenes/scene_2.png",
+      "model": "keep-bg",
+      "bg_removed": false,
+      "created_at": "2026-12-16T05:02:11+00:00"
+    },
+    {
+      "name": "scene_3",
+      "kind": "scene",
+      "output": "backend/data/art/3/scene_3.webp",
+      "width": 1600,
+      "height": 900,
+      "bytes": 358942,
+      "sha256": "d46c521b656a43384b8d772932d99e99858ed4c0c63f310ffa7f9619f14aec90",
+      "source": "backend/data/art/src/rain_scenes/scene_3.png",
+      "model": "keep-bg",
+      "bg_removed": false,
+      "created_at": "2026-12-16T05:02:11+00:00"
+    }
+  ]
+}

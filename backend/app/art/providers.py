@@ -5,7 +5,8 @@ from pathlib import Path
 
 from app.core.config import settings
 
-IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".webp")
+# Packed/generated overrides are WebP; prefer them over stale png/jpg uploads.
+IMAGE_EXTS = (".webp", ".png", ".jpg", ".jpeg")
 
 
 def art_dir() -> Path:

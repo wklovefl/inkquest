@@ -68,22 +68,50 @@ backend/data/art/{book_id}/
 
 | 书 | 立绘 | 场景 | 说明 |
 |---|---|---|---|
-| 灰烬庄园的午夜钟声（1） | 阿棠 / 严伯 / 周姨 / 顾明远 + 你 | 3 幕 | 水彩版画 |
-| 雾港三封信（2） | 老周 / 林素 / 陈默 / 老许 + 你（复用） | 5 幕 | 仓库 / 灯塔，含时间派生 |
+| 灰烬庄园的午夜钟声（1） | 严伯 / 阿棠 / 顾行舟 + 你 | 3 幕 | 水彩版画 |
+| 雾港三封信（2） | 老周 / 林素 / 陈默 / 老许 + 你（复用） | 5 幕 | 3 张新图 + 2 张黎明调色（第 4/5 幕） |
+| 雨夜事务所（3） | 阿梨 / 周姨 / 顾明远 / 小赵 + 你（复用） | 3 幕 | 水彩版画 |
 
-每本书带 `manifest.json`（尺寸、sha256、来源），生成脚本见 `tools/art_pack.py`。
+每本书带 `manifest.json`（尺寸、sha256、来源）。三本预置美术包由 `tools/art_sync.py`
+从 `backend/data/art/src/{grow,smoggy,rain}_{ready,scenes}` 批量规范化（rembg 去背 + WebP）。
+
+## 用户自备立绘（通义万相）与导入
+
+软件**不内置图像生成模型**，把选择权交给用户：
+
+1. 主页面右上角 **🎨 通义万相生成立绘 ↗** 直接跳转到通义万相（<https://tongyi.aliyun.com/wanxiang/>）。
+2. 生成后，在书架某本书上点 **导入立绘**，按弹窗里的文件名清单上传（可只传缺少的）：
+   - 角色/随行人员/主角：`角色名.png`（如 `阿梨.png`、`老许.png`、`你.png`）
+   - 场景：`scene_N.png`（第 N 幕，如 `scene_2.png`）
+   - 也接受 `阿梨_立绘.png`、`场景2.png` 等别名；可选「自动去背」（需本地安装 `rembg`）。
+3. 后端 `POST /api/books/{id}/art/upload` 统一转成 900×1200（立绘）/ 1600×900（场景）WebP，
+   写入 `backend/data/art/{book_id}/` 并刷新 `manifest.json`，页面自动使用新图。
+
+文件名匹配规则在 `app/art/manage.py`；不匹配的文件会在返回结果的 `rejected` 中说明原因。
+
+## 不导入立绘：Ollama 外观 → SVG
+
+Ollama 是文本模型，不能直接生成位图。弹窗里的 **用 Ollama 生成立绘（SVG）** 会调用
+`POST /api/books/{id}/art/ollama`：让 Ollama 为每个角色返回一句 JSON 外貌设定
+（`{"look": "..."}`），保存为 `backend/data/art/{book_id}/looks.json`，再由
+`app/art/portrait.py` 渲染成确定性 SVG。若模型返回思考过程或格式错误，会自动回退到
+角色原有 `appearance`。已上传真图的角色仍优先使用真图。
 
 ## API
 
 | 接口 | 说明 |
 |---|---|
 | `GET /api/books/{id}/briefing` | 前情提要 + 嫌疑人 + 立绘 URL |
+| `GET /api/books/{id}/art` | 美术包状态：required / present / missing / looks |
+| `POST /api/books/{id}/art/upload` | 导入用户自备立绘与场景（multipart `files`，可选 `remove_bg`） |
+| `POST /api/books/{id}/art/ollama` | Ollama 生成外貌设定（可选 `names` 子集） |
 | `GET /api/art/portrait/{book_id}/{name}.svg?view=head|card|full` | 角色立绘 |
 | `GET /api/art/player/{book_id}.svg` | “你”的立绘 |
 | `GET /api/art/side/{book_id}/{name}.svg` | 随行人员（companion）立绘，同样支持真图覆盖 |
 | `GET /api/art/scene/{book_id}/{act_idx}.svg` | 当前幕场景 |
 
-SVG 响应带 `Cache-Control: public, max-age=86400`，真图走 `FileResponse`。
+SVG 响应带 `Cache-Control: public, max-age=86400`；真图走 `FileResponse`，带 `Cache-Control: no-store`
+以便导入后立即刷新。
 
 ## 局限与升级路径
 

@@ -25,4 +25,5 @@ dist/
 
 # raw generated art (large, not distributed)
 backend/data/art/src/
+backend/data/art/*/looks.json
 art_src/

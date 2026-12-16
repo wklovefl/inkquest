@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import asyncio
+import json
 from datetime import datetime
+from pathlib import Path
 from urllib.parse import quote
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, UploadFile
@@ -10,6 +13,8 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.compiler.pipeline import BookCompiler, sha256_text
+from app.art import looks as art_looks
+from app.art import manage as art_manage
 from app.art.portrait import render_portrait
 from app.art.providers import find_override, media_type as art_media_type
 from app.art.scene import render_scene
@@ -28,9 +33,11 @@ from app.db.models import LLMCache
 from app.db.models import Memory
 from app.db.session import get_db, get_session_factory
 from app.game.service import GameService
+from app.llm.factory import build_client
 
 log = get_logger(__name__)
 router = APIRouter()
+WANXIANG_URL = "https://tongyi.aliyun.com/wanxiang/"
 
 
 # ---------------- schemas ----------------
@@ -150,7 +157,7 @@ async def health(db: AsyncSession = Depends(get_db)) -> dict:
         "keep_alive": spec.keep_alive,
         "cache": settings.cache_enabled,
         "books": books,
-        "version": "1.3.3",
+        "version": "1.4.0",
     }
 
 
@@ -376,18 +383,211 @@ def _svg_response(svg: str) -> Response:
     )
 
 
+def _art_file(path: Path) -> FileResponse:
+    """Serve an uploaded/packed image without stale browser cache."""
+    return FileResponse(
+        path, media_type=art_media_type(path), headers={"Cache-Control": "no-store"}
+    )
+
+
+async def _art_context(
+    db: AsyncSession, book_id: int
+) -> tuple[Book, list[CharRow], int, list[dict]]:
+    book = await db.get(Book, book_id)
+    if book is None:
+        raise NotFoundError("书籍不存在")
+    chars = list(
+        (
+            await db.execute(
+                select(CharRow).where(CharRow.book_id == book_id).order_by(CharRow.id)
+            )
+        )
+        .scalars()
+        .all()
+    )
+    act_count = int(
+        (
+            await db.execute(
+                select(func.count()).select_from(ActRow).where(ActRow.book_id == book_id)
+            )
+        ).scalar_one()
+    )
+    companions = list((book.briefing or {}).get("companions") or [])
+    return book, chars, act_count, companions
+
+
+@router.get("/api/books/{book_id}/art")
+async def get_book_art(book_id: int, db: AsyncSession = Depends(get_db)) -> dict:
+    book, chars, act_count, companions = await _art_context(db, book_id)
+    names = [c.name for c in chars]
+    comp_names = [c.get("name", "") for c in companions if c.get("name")]
+    status = art_manage.art_status(
+        book_id, characters=names, companions=comp_names, act_count=act_count
+    )
+    return {
+        "book_id": book_id,
+        "title": book.title,
+        "required": status["required"],
+        "present": status["present"],
+        "missing": status["missing"],
+        "looks": art_looks.load_looks(book_id),
+        "provider": settings.resolve_llm().provider,
+        "wanxiang_url": WANXIANG_URL,
+    }
+
+
+@router.post("/api/books/{book_id}/art/upload")
+async def upload_book_art(
+    book_id: int,
+    files: list[UploadFile] = File(...),
+    remove_bg: bool = Form(False),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    book, chars, act_count, companions = await _art_context(db, book_id)
+    names = [c.name for c in chars]
+    comp_names = [c.get("name", "") for c in companions if c.get("name")]
+    payload: list[tuple[str, bytes]] = []
+    for upload in files:
+        payload.append((upload.filename or "upload", await upload.read()))
+    result = await asyncio.to_thread(
+        art_manage.save_uploads,
+        book_id,
+        payload,
+        characters=names,
+        companions=comp_names,
+        act_count=act_count,
+        book_title=book.title,
+        remove_bg=remove_bg,
+    )
+    return {"book_id": book_id, **result}
+
+
+class ArtOllamaRequest(BaseModel):
+    names: list[str] | None = None
+
+
+def _look_prompt(name: str, role: str, persona: str, appearance: str) -> str:
+    return (
+        f"角色：{name}\n身份：{role}\n性格：{persona}\n原始外貌：{appearance}\n"
+        "请写一句 40 字以内的中文外貌描述（年龄感、发型、发色、服装、配饰、主色调），"
+        "用于程序化 SVG 立绘。"
+    )
+
+
+_LOOK_SCHEMA = {
+    "type": "object",
+    "properties": {"look": {"type": "string"}},
+    "required": ["look"],
+}
+_LOOK_REJECT = ("用户", "首先", "关键点", "要求我", "描述要", "分析", "作为推理")
+
+
+def _clean_look(text: str) -> str:
+    text = " ".join((text or "").split()).strip("\"'“”‘’ ")
+    for prefix in ("外貌描述：", "描述：", "答：", "立绘描述："):
+        if text.startswith(prefix):
+            text = text[len(prefix) :].strip()
+    return text[:120]
+
+
+def _parse_look(raw: str) -> str:
+    raw = (raw or "").strip()
+    try:
+        data = json.loads(raw)
+        if isinstance(data, dict):
+            raw = str(data.get("look") or "")
+    except Exception:
+        pass
+    look = _clean_look(raw)
+    if len(look) < 6 or any(marker in look for marker in _LOOK_REJECT):
+        return ""
+    return look
+
+
+def _fallback_look(name: str, role: str, appearance: str) -> str:
+    if appearance and len(appearance.strip()) >= 4:
+        return appearance.strip()[:120]
+    return f"{role or name}，神情沉静，衣着素净，深色外套"
+
+
+@router.post("/api/books/{book_id}/art/ollama")
+async def generate_ollama_looks(
+    book_id: int,
+    req: ArtOllamaRequest | None = None,
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Ollama writes appearance descriptions used by the SVG portraits."""
+    _book, chars, _acts, companions = await _art_context(db, book_id)
+    wanted = set(req.names) if (req and req.names) else None
+    targets: list[tuple[str, str, str, str]] = [
+        (c.name, c.role or "", c.persona or "", c.appearance or "") for c in chars
+    ]
+    for comp in companions:
+        name = comp.get("name", "")
+        if name:
+            targets.append(
+                (name, comp.get("role", ""), comp.get("note", ""), comp.get("note", ""))
+            )
+    targets.append(
+        ("你", "调查者", "冷静、善于观察", "短发，礼帽，深色风衣，随身笔记本，手电筒")
+    )
+    if wanted is not None:
+        targets = [t for t in targets if t[0] in wanted]
+
+    spec = settings.resolve_llm()
+    looks = art_looks.load_looks(book_id)
+    generated: dict[str, str] = {}
+    llm = build_client(spec, "npc") if spec.provider != "mock" else None
+    try:
+        for name, role, persona, appearance in targets:
+            look = ""
+            if llm is not None:
+                try:
+                    raw = await llm.complete(
+                        _look_prompt(name, role, persona, appearance),
+                        system=(
+                            "你是推理游戏的美术设定助手。返回 JSON："
+                            '{"look": "一句中文外貌描述，40 字以内"}。不要解释。'
+                        ),
+                        json_schema=_LOOK_SCHEMA,
+                        temperature=0.6,
+                        num_ctx=1024,
+                        keep_alive=spec.keep_alive,
+                    )
+                    look = _parse_look(raw)
+                except Exception as exc:  # noqa: BLE001 - degrade to rule-based look
+                    log.warning("ollama look failed for %s: %s", name, exc)
+            if not look:
+                look = _fallback_look(name, role, appearance)
+            looks[name] = look
+            generated[name] = look
+    finally:
+        if llm is not None:
+            await llm.aclose()
+
+    art_looks.save_looks(book_id, looks)
+    return {
+        "book_id": book_id,
+        "provider": spec.provider,
+        "model": spec.npc_model,
+        "generated": generated,
+        "looks": looks,
+    }
+
+
 @router.get("/api/art/side/{book_id}/{name}.svg")
 async def side_portrait(
     book_id: int, name: str, role: str = "", note: str = "", view: str = "card"
 ) -> Response:
     override = find_override(book_id, name)
     if override is not None:
-        return FileResponse(override, media_type=art_media_type(override))
+        return _art_file(override)
+    look = art_looks.load_looks(book_id).get(name)
     svg = render_portrait(
         name=name,
         role=role or "随行人员",
         persona=note,
-        appearance=note,
+        appearance=look or note,
         seed_text=f"side:{book_id}:{name}",
         view=view,
     )
@@ -398,12 +598,13 @@ async def side_portrait(
 async def player_portrait(book_id: int, view: str = "full") -> Response:
     override = find_override(book_id, "你") or find_override(book_id, "player")
     if override is not None:
-        return FileResponse(override, media_type=art_media_type(override))
+        return _art_file(override)
+    look = art_looks.load_looks(book_id).get("你")
     svg = render_portrait(
         name="你",
         role="调查者",
         persona="冷静、善于观察",
-        appearance="短发，礼帽，深色风衣，随身笔记本，手电筒",
+        appearance=look or "短发，礼帽，深色风衣，随身笔记本，手电筒",
         seed_text=f"player:{book_id}",
         view=view,
     )
@@ -421,12 +622,13 @@ async def character_portrait(
         raise NotFoundError("角色不存在")
     override = find_override(book_id, char.name)
     if override is not None:
-        return FileResponse(override, media_type=art_media_type(override))
+        return _art_file(override)
+    look = art_looks.load_looks(book_id).get(char.name)
     svg = render_portrait(
         name=char.name,
         role=char.role,
         persona=char.persona,
-        appearance=char.appearance or "",
+        appearance=look or char.appearance or "",
         seed_text=f"{book_id}:{char.name}",
         view=view,
     )
@@ -446,7 +648,7 @@ async def act_scene(book_id: int, act_idx: int, db: AsyncSession = Depends(get_d
         book_id, f"{act.scene or 'study'}_{act.time_of_day or 'night'}"
     )
     if override is not None:
-        return FileResponse(override, media_type=art_media_type(override))
+        return _art_file(override)
     svg = render_scene(
         scene=act.scene or "study",
         time_of_day=act.time_of_day or "night",
