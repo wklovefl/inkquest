@@ -1,7 +1,10 @@
 import asyncio
+from types import SimpleNamespace
 
+from app.compiler.prompts import npc_system_prompt
 from app.game import guard
 from app.game.npc_agent import NpcAgent, extract_reply, normalize_reply, sanitize_reply
+from app.game.service import build_npc_world_context
 from app.llm.mock import MockClient
 
 
@@ -139,3 +142,69 @@ def test_model_reply_json_is_normalized_to_first_person():
     )
     assert text == "雾起时我在擦灯罩。"
     assert any(t.step == "生成" for t in trace)
+
+
+def test_world_context_lists_cast_and_relations():
+    book = SimpleNamespace(
+        title="雾港三封信",
+        summary="",
+        briefing={
+            "companions": [{"name": "老许", "role": "港口警员"}],
+            "background": "白鸥号常年在雾港走私药品",
+            "incident": "白老板死在第三仓库",
+        },
+    )
+    chars = [
+        SimpleNamespace(name="老周", role="灯塔看守"),
+        SimpleNamespace(name="林素", role="报关员"),
+        SimpleNamespace(name="陈默", role="白鸥号大副"),
+    ]
+    rels = [
+        SimpleNamespace(src="老周", dst="白老板", rel_type="旧怨", note=""),
+        SimpleNamespace(src="林素", dst="白老板", rel_type="胁迫", note=""),
+    ]
+    ctx = build_npc_world_context(book, chars[0], chars, rels)
+    assert "老周" in ctx and "林素" in ctx and "白鸥号大副" in ctx and "老许" in ctx
+    assert "你与白老板：旧怨" in ctx
+    assert "白鸥号常年在雾港走私药品" in ctx
+
+
+def test_offline_suspicion_names_a_cast_member():
+    agent = NpcAgent(MockClient(), offline=True)
+    text, _ = asyncio.run(
+        agent.reply(
+            name="老周",
+            role="灯塔看守",
+            persona="寡言",
+            speech_style="简短",
+            memories=["我的身份是灯塔看守"],
+            trust=35,
+            panic=0,
+            mood="平静",
+            player_text="你觉得这件事里谁最可疑？",
+            suspects=["林素", "陈默"],
+        )
+    )
+    assert any(name in text for name in ("林素", "陈默"))
+    assert "我" in text
+
+
+def test_sanitize_reply_keeps_short_answer_without_pronoun():
+    assert sanitize_reply("老许最近总在码头转悠。") == "老许最近总在码头转悠。"
+
+
+def test_npc_prompt_injects_world_context():
+    prompt = npc_system_prompt(
+        name="老周",
+        role="灯塔看守",
+        persona="寡言",
+        speech_style="简短",
+        memories=["雾起时老周在擦灯罩"],
+        trust=35,
+        panic=0,
+        mood="平静",
+        world_context="【你认识的人物】\n- 林素：报关员",
+    )
+    assert "林素：报关员" in prompt
+    assert "雾起时我在擦灯罩" in prompt
+    assert "不要编造新名字" in prompt

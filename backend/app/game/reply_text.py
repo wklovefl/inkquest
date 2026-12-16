@@ -43,6 +43,8 @@ BULLETS = re.compile(r"\n\s*(?:[-*•]|\d+[.、])\s*")
 QUOTED = re.compile(r"“([^”]{4,})”")
 QUOTED_ASCII = re.compile(r"\"([^\"]{6,})\"")
 SENTENCE = re.compile(r"(?<=[。！？!?])")
+# Prompt/question fragments some small models echo verbatim instead of answering.
+ECHO_FRAGMENTS = ("把你知道的都告诉我", "把知道的都说出来", "你知道的一切", "请告诉我所有")
 
 
 def _is_hard_meta(text: str) -> bool:
@@ -85,7 +87,7 @@ def sanitize_reply(text: str) -> str:
         candidate = max(quotes, key=len)[:300].strip()
         if _is_hard_meta(candidate):
             return ""
-        if len(candidate) < 16 and "我" not in candidate and "你" not in candidate:
+        if len(candidate) < 24 and any(f in candidate for f in ECHO_FRAGMENTS):
             return ""
         return candidate
     if hard_meta:
@@ -106,7 +108,7 @@ def sanitize_reply(text: str) -> str:
     cleaned = re.sub(r"^(你|答|角色|我)\s*[：:]\s*", "", cleaned).strip()
     if len(cleaned) < 6:
         return ""
-    if len(cleaned) < 16 and "我" not in cleaned and "你" not in cleaned:
+    if len(cleaned) < 24 and any(f in cleaned for f in ECHO_FRAGMENTS):
         return ""
     return cleaned[:300].strip()
 

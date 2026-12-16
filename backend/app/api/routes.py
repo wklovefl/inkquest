@@ -157,7 +157,7 @@ async def health(db: AsyncSession = Depends(get_db)) -> dict:
         "keep_alive": spec.keep_alive,
         "cache": settings.cache_enabled,
         "books": books,
-        "version": "1.4.1",
+        "version": "1.4.2",
     }
 
 

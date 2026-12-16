@@ -44,6 +44,8 @@ class NpcAgent:
         player_text: str,
         evidence_name: str | None = None,
         secret_hint: str | None = None,
+        world_context: str = "",
+        suspects: list[str] | None = None,
     ) -> tuple[str, list[TraceStep]]:
         memories = [to_first_person(m, name) for m in memories]
         trace = [
@@ -62,11 +64,13 @@ class NpcAgent:
                 secret_hint=secret_hint,
                 panic=panic,
                 trust=trust,
+                suspects=suspects,
             )
         else:
             system = npc_system_prompt(
                 name=name, role=role, persona=persona, speech_style=speech_style,
                 memories=memories, trust=trust, panic=panic, mood=mood,
+                world_context=world_context,
             )
             user = player_text
             if evidence_name:
@@ -82,7 +86,7 @@ class NpcAgent:
                 text = self._offline_reply(
                     name=name, memories=memories, player_text=player_text,
                     evidence_name=evidence_name, secret_hint=secret_hint,
-                    panic=panic, trust=trust,
+                    panic=panic, trust=trust, suspects=suspects,
                 )
                 trace.append(TraceStep(step="清洗", detail="模型输出是思考过程，已回退为模板台词"))
         trace.append(TraceStep(step="决策", detail=f"信任 {trust} / 慌张 {panic} / 情绪 {mood}"))
@@ -103,13 +107,15 @@ class NpcAgent:
         secret_hint: str | None,
         panic: int,
         trust: int,
+        suspects: list[str] | None = None,
     ) -> str:
         seed = int(hashlib.sha256((name + player_text).encode("utf-8")).hexdigest()[:8], 16)
         quotes = [m for m in memories if not m.startswith("我的身份")]
         identity = next((m for m in memories if m.startswith("我的身份")), "")
         mem = to_first_person(quotes[seed % len(quotes)], name) if quotes else ""
         if not mem and identity:
-            mem = to_first_person(identity, name)
+            ident = identity.split("；")[0].split("。")[0].strip()
+            mem = to_first_person(ident, name)
             mem = mem.replace("我的身份是", "我是").replace("我的身份：", "我是")
         hint = to_first_person(secret_hint or "", name)
 
@@ -117,6 +123,11 @@ class NpcAgent:
             return f"“……你从哪儿翻出来的？”我压低声音，“好吧，我确实瞒了一件事：{hint[:40]}”"
         if evidence_name:
             return "“这东西证明不了什么。谁都有不愿提的事。”"
+        if any(key in player_text for key in ("可疑", "怀疑", "嫌疑")):
+            if suspects:
+                pick = suspects[seed % len(suspects)]
+                return f"“要我说，{pick}有点不对劲。别的我不敢乱讲。”"
+            return "“我只知道自己的事，不瞎猜。”"
         if panic >= 70:
             return f"“别问了！{mem[:36] if mem else '我什么都不知道'}”"
         if trust >= 60 and mem:

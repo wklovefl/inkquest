@@ -100,6 +100,50 @@ def build_suggestions(
     return tips[:5]
 
 
+def build_npc_world_context(
+    book: Book, char: CharRow, chars: list[CharRow], relations: list[RelRow]
+) -> str:
+    """Public story context for an NPC: cast list, relations, background/incident.
+
+    Only public briefing info + visible relations (act_idx <= current) are used,
+    never future memories, so nothing is spoiled while the NPC stops inventing
+    people like "白鸥号的船长".
+    """
+    briefing = book.briefing or {}
+    lines: list[str] = [f"【故事】《{book.title}》", "【你认识的人物】"]
+    seen: set[str] = set()
+    for c in chars:
+        if c.name not in seen:
+            lines.append(f"- {c.name}：{c.role or '当事人'}")
+            seen.add(c.name)
+    for comp in briefing.get("companions") or []:
+        name = comp.get("name", "")
+        if name and name not in seen:
+            lines.append(f"- {name}：{comp.get('role', '随行人员')}（随行）")
+            seen.add(name)
+    for r in relations:
+        for other in (r.src, r.dst):
+            if other and other not in seen:
+                lines.append(f"- {other}：相关人物")
+                seen.add(other)
+    rel_lines: list[str] = []
+    for r in relations:
+        if char.name in (r.src, r.dst):
+            other = r.dst if r.src == char.name else r.src
+            note = getattr(r, "note", "") or ""
+            rel_lines.append(f"- 你与{other}：{r.rel_type or '相识'}{f'（{note}）' if note else ''}")
+    if rel_lines:
+        lines.append("【你与他们的关系】")
+        lines.extend(rel_lines)
+    background = (briefing.get("background") or book.summary or "").strip()
+    incident = (briefing.get("incident") or "").strip()
+    if background:
+        lines.append(f"【公开背景】{background[:180]}")
+    if incident:
+        lines.append(f"【公开案情】{incident[:180]}")
+    return "\n".join(lines)
+
+
 class GameService:
     def __init__(self, session: AsyncSession) -> None:
         self.db = session
@@ -354,6 +398,34 @@ class GameService:
         char = await self._char(book.id, character)
         npc = await self._npc(session_id, character)
         owned = await self._evidence_codes(session_id)
+        chars = list(
+            (
+                await self.db.execute(select(CharRow).where(CharRow.book_id == book.id))
+            )
+            .scalars()
+            .all()
+        )
+        relations = list(
+            (
+                await self.db.execute(
+                    select(RelRow).where(RelRow.book_id == book.id, RelRow.act_idx <= sess.act_idx)
+                )
+            )
+            .scalars()
+            .all()
+        )
+        world_context = build_npc_world_context(book, char, chars, relations)
+        suspect_order: list[str] = []
+
+        def add_suspect(name: str) -> None:
+            if name and name != char.name and name not in suspect_order:
+                suspect_order.append(name)
+
+        for rel in relations:
+            if char.name in (rel.src, rel.dst):
+                add_suspect(rel.dst if rel.src == char.name else rel.src)
+        for c in chars:
+            add_suspect(c.name)
 
         hit = guard.check_input(text)
         if hit.blocked:
@@ -397,13 +469,14 @@ class GameService:
             reply, trace = await self.agent.reply(
                 name=char.name, role=char.role, persona=char.persona, speech_style=char.speech_style,
                 memories=visible, trust=npc.trust, panic=npc.panic, mood=npc.mood,
-                player_text=text, secret_hint=hint,
+                player_text=text, secret_hint=hint, world_context=world_context,
+                suspects=suspect_order,
             )
         except LLMError as exc:
             log.warning("npc model failed, fallback to template: %s", exc)
             reply = self.agent.template_reply(
                 name=char.name, memories=visible, player_text=text, evidence_name=None,
-                secret_hint=hint, panic=npc.panic, trust=npc.trust,
+                secret_hint=hint, panic=npc.panic, trust=npc.trust, suspects=suspect_order,
             )
             trace = [
                 TraceStep(step="感知", detail=f"玩家对你说：{text[:40]}"),
@@ -421,6 +494,7 @@ class GameService:
                 system = npc_system_prompt(
                     name=char.name, role=char.role, persona=char.persona, speech_style=char.speech_style,
                     memories=visible, trust=npc.trust, panic=npc.panic, mood=npc.mood,
+                    world_context=world_context,
                 )
                 try:
                     raw = await self.client.complete(
