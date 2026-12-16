@@ -4,7 +4,7 @@ async def test_health_reports_mock_engine(client):
     data = resp.json()
     assert data["status"] == "ok"
     assert data["provider"] == "mock"
-    assert data["version"] == "1.6.0"
+    assert data["version"] == "1.6.1"
 
 
 async def test_seed_book_is_available(client):
@@ -194,3 +194,56 @@ async def test_recompile_rejects_seed_and_rebuilds_imported_book(client, db_sess
     assert detail["status"] == "READY"
     briefing = (await client.get(f"/api/books/{book_id}/briefing")).json()
     assert briefing["your_role"] == "侦探"
+
+
+async def test_cleanup_removes_fabricated_characters_and_sets_detective(client, db_session):
+    from sqlalchemy import select
+
+    from app.db.models import Beat, Book, Character, Memory
+
+    raw = (
+        "罗杰·艾克罗伊德说：“谢泼德医生，你怎么看？”谢泼德医生说：“我不知道。”"
+        "赫尔克里·波洛侦探笑了。其他人都沉默，就是没人说话。述录音机在桌上。"
+    ) * 4
+    async with db_session() as session:
+        book = Book(
+            title="清洗测试", author="", source_hash="cleanup-test-hash", raw_text=raw,
+            status="READY", char_count=len(raw), briefing={"you_are": "旧", "your_role": "", "suspects": []},
+        )
+        session.add(book)
+        await session.flush()
+        for name, role, aliases in [
+            ("詹姆斯·谢泼德", "医生", ["谢泼德", "谢泼德医生"]),
+            ("谢泼德医生", "医生", []),
+            ("罗杰·艾克罗伊德", "制造商", ["艾克罗伊德"]),
+            ("赫尔克里·波洛", "侦探", ["波洛"]),
+            ("怎么", "故事中的当事人", []),
+            ("其他", "故事中的当事人", []),
+            ("述录音机", "故事中的当事人", []),
+        ]:
+            session.add(
+                Character(book_id=book.id, name=name, role=role, aliases=aliases, persona="p", speech_style="s")
+            )
+        session.add(Beat(book_id=book.id, act_idx=1, who=["谢泼德医生", "怎么"], what="谢泼德医生说话", is_key=True))
+        session.add(Memory(book_id=book.id, character_name="谢泼德医生", act_idx=1, kind="public", content="记忆"))
+        await session.commit()
+        book_id = book.id
+
+    resp = await client.post(f"/api/books/{book_id}/cleanup")
+    assert resp.status_code == 200, resp.text
+    data = resp.json()
+    assert data["before"] == 7
+    assert data["after"] == 2
+    assert data["detective"] == "赫尔克里·波洛"
+    for bad in ("怎么", "其他", "述录音机", "谢泼德医生", "赫尔克里·波洛"):
+        assert bad in data["removed"]
+    detail = (await client.get(f"/api/books/{book_id}")).json()
+    names = {c["name"] for c in detail["characters_detail"]}
+    assert names == {"詹姆斯·谢泼德", "罗杰·艾克罗伊德"}
+    briefing = (await client.get(f"/api/books/{book_id}/briefing")).json()
+    assert briefing["your_role"] == "侦探"
+    assert "波洛" in briefing["you_are"]
+    assert "赫尔克里·波洛" not in briefing["suspects"]
+    async with db_session() as session:
+        beat = (await session.execute(select(Beat).where(Beat.book_id == book_id))).scalar_one()
+        assert beat.who == ["詹姆斯·谢泼德"]

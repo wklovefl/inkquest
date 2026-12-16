@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.compiler.cleanup import cleanup_book_characters
 from app.compiler.mobi import MobiError, looks_like_mobi, parse_mobi
 from app.compiler.pipeline import BookCompiler, sha256_text
 from app.art import looks as art_looks
@@ -158,7 +159,7 @@ async def health(db: AsyncSession = Depends(get_db)) -> dict:
         "keep_alive": spec.keep_alive,
         "cache": settings.cache_enabled,
         "books": books,
-        "version": "1.6.0",
+        "version": "1.6.1",
     }
 
 
@@ -345,6 +346,20 @@ async def recompile_book(
     await db.refresh(job)
     background.add_task(_run_compile, book.id, job.id, None)
     return {"book_id": book.id, "job_id": job.id, "title": book.title}
+
+
+@router.post("/api/books/{book_id}/cleanup")
+async def cleanup_book(book_id: int, db: AsyncSession = Depends(get_db)) -> dict:
+    """Quickly clean characters/briefing of an imported book without re-running the LLM."""
+    book = await db.get(Book, book_id)
+    if book is None:
+        raise NotFoundError("书籍不存在")
+    if book.is_seed:
+        raise AppError("预置世界使用手工校订数据，不支持清洗")
+    if book.status == "COMPILING":
+        raise AppError("这本书正在编译中，请稍候")
+    result = await cleanup_book_characters(db, book)
+    return {"book_id": book_id, **result}
 
 
 @router.get("/api/books/{book_id}/briefing")

@@ -68,6 +68,7 @@ async function loadBooks() {
           <button class="ghost" data-review="${b.id}" ${b.status !== "READY" ? "disabled" : ""}>校对</button>
           <button class="ghost" data-art="${b.id}" ${b.status !== "READY" ? "disabled" : ""}>导入立绘</button>
           ${b.is_seed ? "" : `<button class="ghost" data-recompile="${b.id}">重编译</button>`}
+          ${b.is_seed ? "" : `<button class="ghost" data-cleanup="${b.id}">清洗人物</button>`}
           <button class="ghost" data-del="${b.id}">删除</button>
         </div>
       </div>
@@ -94,6 +95,25 @@ async function loadBooks() {
     } finally {
       btn.disabled = false;
       btn.textContent = "重编译";
+    }
+  }));
+  grid.querySelectorAll("[data-cleanup]").forEach((btn) => btn.addEventListener("click", async () => {
+    btn.disabled = true;
+    btn.textContent = "清洗中…";
+    try {
+      const res = await api(`/api/books/${btn.dataset.cleanup}/cleanup`, { method: "POST" });
+      if (!res.changed) {
+        toast("没有可清洗的人物数据");
+      } else {
+        const det = res.detective ? ` · 侦探=${res.detective}` : "";
+        toast(`人物清洗完成：${res.before} → ${res.after} 位角色${det}`);
+      }
+      await loadBooks();
+    } catch (err) {
+      toast(String(err.message || err));
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "清洗人物";
     }
   }));
   grid.querySelectorAll("[data-del]").forEach((btn) => btn.addEventListener("click", async () => {
