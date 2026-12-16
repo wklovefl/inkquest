@@ -207,6 +207,34 @@ def _same_person(card_a: CharacterCard, card_b: CharacterCard) -> bool:
     return False
 
 
+DEAD_ROLE_MARKERS = ("已故", "死者", "被害人", "受害者", "遇害", "已去世", "已死", "亡故")
+
+_DEATH_PREDICATE = (
+    r"(?:"
+    r"(?:已于|已经|已|突然|昨晚|昨夜|也|都|竟|竟然|在家中|在书房|在卧室|在客厅)?"
+    r"(?:去世|逝世|病逝|身亡|丧命|咽气|断气|离世|不在了)"
+    r"|(?:已于|已经|已|突然|昨晚|昨夜)?(?:死了|死去|死亡|死于|死在|死)"
+    r"|(?:被|遭|被人|遭人|惨遭)?(?:杀害|杀死|谋杀|刺死|毒死|勒死|砍死|射杀|枪杀|遇害|遇刺)"
+    r"|的?(?:尸体|遗体|葬礼|命案|之死)"
+    r"|(?:已经|已)?成(?:了|为)?(?:一具)?尸体"
+    r")"
+)
+_HONORIFICS = r"(?:先生|太太|小姐|女士|夫人|医生|上校|少校|警督|警长|警司)?"
+
+
+def is_dead_character(card: CharacterCard, raw_text: str) -> bool:
+    """True for murder victims / people already dead before the investigation."""
+    role = (card.role or "").strip()
+    if any(marker in role for marker in DEAD_ROLE_MARKERS):
+        return True
+    names = [clean_name_text(card.name), *[clean_name_text(a) for a in (card.aliases or [])]]
+    for name in dict.fromkeys(n for n in names if len(n) >= 2):
+        pattern = re.compile(re.escape(name) + _HONORIFICS + _DEATH_PREDICATE)
+        if pattern.search(raw_text):
+            return True
+    return False
+
+
 def _alias_allowed(alias: str, canonical_name: str) -> bool:
     alias = alias.strip(" ·.")
     if not (2 <= len(alias) <= 16) or alias == canonical_name:
@@ -231,6 +259,8 @@ def clean_characters(
         if not name or name in seen:
             continue
         if not is_probable_person(name, card.role or "", raw_text):
+            continue
+        if is_dead_character(card, raw_text):
             continue
         seen.add(name)
         clone = card.model_copy(deep=True)

@@ -54,6 +54,12 @@ async def cleanup_book_characters(session: AsyncSession, book: Book) -> dict:
         return {"before": len(rows), "after": len(rows), "removed": [], "detective": "", "changed": False}
 
     player_role, you_are, detective = detect_player_identity(book.title, clean, raw)
+    previous = book.briefing or {}
+    if not detective and previous.get("your_role") in ("侦探", "探长", "警探", "调查员"):
+        # 侦探人物在前一次清洗中已经移出；保留原来的具体身份文案（如“侦探赫尔克里·波洛”）
+        player_role = previous.get("your_role") or player_role
+        if previous.get("you_are"):
+            you_are = previous["you_are"]
     if detective and len(clean) > 1:
         clean = [c for c in clean if c.name != detective]
     kept = {c.name for c in clean}

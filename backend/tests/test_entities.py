@@ -3,6 +3,7 @@ from __future__ import annotations
 from app.compiler.entities import (
     clean_characters,
     detect_player_identity,
+    is_dead_character,
     is_probable_person,
 )
 from app.domain.schemas import CharacterCard
@@ -60,7 +61,7 @@ def test_clean_characters_merges_aliases_and_caps_count() -> None:
 
 
 def test_phantom_suffix_name_is_dropped() -> None:
-    raw = "艾克罗伊德小姐说：“罗杰·艾克罗伊德先生死了。”艾克罗伊德小姐很伤心。" * 4
+    raw = "艾克罗伊德小姐说：“罗杰·艾克罗伊德先生来了。”艾克罗伊德小姐很担心。" * 4
     cards = [
         CharacterCard(name="罗杰·艾克罗伊德", role="制造商"),
         CharacterCard(name="伊德小姐", role="故事中的当事人"),
@@ -69,6 +70,23 @@ def test_phantom_suffix_name_is_dropped() -> None:
     names = [c.name for c in chars]
     assert "罗杰·艾克罗伊德" in names
     assert "伊德小姐" not in names
+
+
+def test_dead_characters_are_excluded_from_interrogation() -> None:
+    raw = (
+        "弗拉尔斯太太死于九月十六日夜里。第二天，人们发现罗杰·艾克罗伊德先生被谋杀。"
+        "谢泼德医生说：“弗拉尔斯太太死了，我真难过。”谢泼德医生还活着。"
+    ) * 3
+    cards = [
+        CharacterCard(name="弗拉尔斯太太", role="前教区牧师妻子"),
+        CharacterCard(name="罗杰·艾克罗伊德", aliases=["艾克罗伊德先生"], role="制造商"),
+        CharacterCard(name="谢泼德医生", role="医生"),
+    ]
+    assert is_dead_character(cards[0], raw)
+    assert is_dead_character(cards[1], raw)
+    assert not is_dead_character(cards[2], raw)
+    chars, _ = clean_characters(cards, raw)
+    assert [c.name for c in chars] == ["谢泼德医生"]
 
 
 def test_detect_player_identity_prefers_story_detective() -> None:
