@@ -1,6 +1,68 @@
 # 设计文档（UML）
 
-> 用 VS Code `PlantUML` 插件或 `plantuml.jar` 渲染以下代码块即可得到类图/时序图/状态图。
+> 用 VS Code `PlantUML` 插件或 `plantuml.jar` 渲染以下代码块即可得到用例图/类图/时序图/状态图。
+
+## 0. 用例图
+
+```plantuml
+@startuml InkQuest Use Case Diagram
+left to right direction
+skinparam packageStyle rectangle
+
+actor "玩家" as Player
+actor "作者 / 上传者" as Author
+actor "管理员 / 开发者" as Admin
+
+rectangle "InkQuest 墨案" {
+  usecase "浏览书架 / 预置世界" as UC1
+  usecase "查看前情提要" as UC2
+  usecase "开始调查" as UC3
+  usecase "审问角色" as UC4
+  usecase "搜索现场 / 获得物证" as UC5
+  usecase "出示物证" as UC6
+  usecase "推进分幕" as UC7
+  usecase "指认凶手" as UC8
+  usecase "查看记录 / 导出 Markdown" as UC9
+  usecase "导入小说（TXT / MD / MOBI）" as UC10
+  usecase "查看编译进度" as UC11
+  usecase "分幕校对 / 调整事件" as UC12
+  usecase "真相设置（凶手 / 说明）" as UC13
+  usecase "重编译 / 清洗人物" as UC14
+  usecase "导入立绘 / Ollama 生成 SVG" as UC15
+  usecase "查看模型与显存 / 缓存" as UC16
+  usecase "预热 / 释放显存" as UC17
+}
+
+Player --> UC1
+Player --> UC2
+Player --> UC3
+Player --> UC4
+Player --> UC5
+Player --> UC6
+Player --> UC7
+Player --> UC8
+Player --> UC9
+
+Author --> UC10
+Author --> UC11
+Author --> UC12
+Author --> UC13
+Author --> UC14
+Author --> UC15
+
+Admin --> UC16
+Admin --> UC17
+
+usecase "输入/输出守卫 + 记忆闸门" as UC4A
+UC4 ..> UC4A : <<include>>
+usecase "证据门槛校验" as UC8A
+UC8 ..> UC8A : <<include>>
+usecase "章节切分 / 抽取 / 确定性分幕" as UC10A
+UC10 ..> UC10A : <<include>>
+usecase "人物清洗 / 侦探身份识别" as UC10B
+UC10 ..> UC10B : <<include>>
+@enduml
+```
 
 ## 1. 类图
 

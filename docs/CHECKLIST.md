@@ -18,17 +18,17 @@
 | 本地/开源 LLM | `backend/app/llm/ollama.py`、`.env` 的 `LLM_PROFILE`、`docs/MODEL_BAKEOFF.md` 实测表 |
 | 自然语言 → 结构化数据 | `compiler/extractors.py`（JSON Schema + Pydantic 校验）、`docs/IR.md`、导入演示 |
 | 缓存 | `llm/cached.py`、`GET /api/admin/cache`、`docs/EVALUATION.md` 缓存表 |
-| 面向对象设计 | `docs/DESIGN.md`（类图/时序图/状态图）、代码中的 Strategy/Adapter/Decorator |
+| 面向对象设计 | `docs/DESIGN.md`（用例图/类图/时序图/状态图）、代码中的 Strategy/Adapter/Decorator |
 | 数据库设计 | `backend/app/db/models.py`、`docs/ARCHITECTURE.md`、ER 说明 |
 | Docker 一键启动 | `docker-compose.yml`、`backend/Dockerfile`、`backend/tests/test_deploy.py` |
-| 测试与评估 | `backend/tests/`（58 条）、`tools/eval_*.py`、`docs/EVALUATION.md` |
-| 演示 | `docs/DEMO.md`（3 分钟脚本）、`docs/assets/*.png`（4 张真实截图） |
+| 测试与评估 | `backend/tests/`（109 条）、`tools/eval_*.py`、`docs/EVALUATION.md` |
+| 演示 | `docs/DEMO.md`（3 分钟脚本）、`docs/assets/*.png`（真实截图） |
 | 工程规范 | `.github/workflows/ci.yml`、`CONTRIBUTING.md`、`CHANGELOG.md`、`docs/DECISIONS.md` |
 
 ## 三、提交前 10 项自检
 
 - [ ] `python scripts/doctor.py` 全部 OK
-- [ ] `python -m pytest -q` → 65 passed
+- [ ] `python -m pytest -q` → 109 passed
 - [ ] `python -m ruff check backend/app backend/tests tools` → All checks passed
 - [ ] `python tools/eval_spoiler.py` → 元问题/剧透 100%，正常提问 0 误伤
 - [ ] 三本书都能玩到「指认正确」
